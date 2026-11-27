@@ -1856,7 +1856,8 @@
         }
 
         // Serialized Stockfish evaluation strictly from SIDE-TO-MOVE's perspective (+ = side to move is winning)
-        function evaluateSideToMoveWithStockfish(fen, depth = 10, movetimeMs = 1800) {
+        // Optional searchMovesUci evaluates a specific move from the exact same position & depth (eliminating horizon/tempo bias)
+        function evaluateSideToMoveWithStockfish(fen, depth = 11, movetimeMs = 1800, searchMovesUci = null) {
             const runTask = async () => {
                 const engine = await getStockfishEngine();
                 if (!engine || !isSfReady) return null;
@@ -1865,6 +1866,8 @@
 
                 return new Promise((resolve) => {
                     let sideScore = 0;
+                    let exactScoreDepth = -1;
+                    let reachedDepth = 0;
                     let bestUciMove = null;
                     let settled = false;
 
@@ -1881,7 +1884,7 @@
                         if (settled) return;
                         engine.postMessage('stop');
                         setTimeout(() => {
-                            cleanup(bestUciMove ? { sideScore, bestMoveUci: bestUciMove } : null);
+                            cleanup(bestUciMove ? { sideScore, bestMoveUci: bestUciMove, depth: reachedDepth || depth } : null);
                         }, 300);
                     }, Math.max(4500, movetimeMs + 2500));
 
@@ -1889,28 +1892,36 @@
                         const msg = typeof e.data === 'string' ? e.data : '';
 
                         if (msg.startsWith('info ') && msg.includes(' score ')) {
+                            const depthMatch = msg.match(/\bdepth\s+(\d+)/);
+                            const infoDepth = depthMatch ? parseInt(depthMatch[1], 10) : 0;
+                            const isBound = msg.includes('upperbound') || msg.includes('lowerbound');
                             const match = msg.match(/score (cp|mate) (-?\d+)/);
-                            if (match) {
+                            if (match && (!isBound || infoDepth > exactScoreDepth)) {
                                 const type = match[1];
                                 const val = parseInt(match[2], 10);
-                                if (type === 'mate') {
-                                    sideScore = val > 0 ? (90000 - Math.abs(val) * 100) : (-90000 + Math.abs(val) * 100);
-                                } else {
-                                    sideScore = val;
+                                sideScore = type === 'mate'
+                                    ? (val > 0 ? (90000 - Math.abs(val) * 100) : (-90000 + Math.abs(val) * 100))
+                                    : val;
+                                if (!isBound && infoDepth >= exactScoreDepth) {
+                                    exactScoreDepth = infoDepth;
                                 }
+                                if (infoDepth > reachedDepth) reachedDepth = infoDepth;
                             }
                         }
 
                         if (msg.startsWith('bestmove')) {
                             const match = msg.match(/bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
                             if (match) bestUciMove = match[1];
-                            cleanup({ sideScore, bestMoveUci: bestUciMove });
+                            cleanup({ sideScore, bestMoveUci: bestUciMove, depth: reachedDepth || depth });
                         }
                     };
 
                     engine.addEventListener('message', listener);
                     engine.postMessage(`position fen ${fen}`);
-                    engine.postMessage(`go depth ${depth} movetime ${movetimeMs}`);
+                    const goCmd = searchMovesUci
+                        ? `go depth ${depth} movetime ${movetimeMs} searchmoves ${searchMovesUci}`
+                        : `go depth ${depth} movetime ${movetimeMs}`;
+                    engine.postMessage(goCmd);
                 });
             };
 
@@ -2002,7 +2013,6 @@
             }
 
             const sim = new Chess();
-            let cachedSfBefore = null;
             let sfMovesCount = 0;
             let fallbackMovesCount = 0;
 
@@ -2019,22 +2029,25 @@
                 const played = history[i];
                 const turnColor = played.color;
                 const isMax = turnColor === 'w';
+                const fenBefore = sim.fen();
+                const playedUci = played.from + played.to + (played.promotion || '');
 
                 let playerEvalBefore = 0;
                 let playerEvalAfter = 0;
                 let bestMove = null;
+                let sfDepthUsed = 11;
                 let plyUsedStockfish = false;
 
                 if (useStockfish) {
-                    const sfBefore = cachedSfBefore || await evaluateSideToMoveWithStockfish(sim.fen(), 10, 1800);
+                    const sfBefore = await evaluateSideToMoveWithStockfish(fenBefore, 11, 1800);
                     if (runId !== activeAnalysisRunId) return;
                     if (sfBefore) {
                         playerEvalBefore = sfBefore.sideScore;
+                        sfDepthUsed = sfBefore.depth || 11;
                         bestMove = uciToMoveObj(sim, sfBefore.bestMoveUci);
                         plyUsedStockfish = Boolean(bestMove);
                     }
                 }
-                cachedSfBefore = null;
 
                 if (!plyUsedStockfish) {
                     const fb = evaluateFallbackBestMove(sim, isMax);
@@ -2060,13 +2073,12 @@
                 } else if (plyUsedStockfish && exactBestMatch) {
                     playerEvalAfter = playerEvalBefore;
                 } else if (plyUsedStockfish) {
-                    const sfAfter = await evaluateSideToMoveWithStockfish(fenAfter, 10, 1800);
+                    // Evaluate the played move from fenBefore at the same depth & side-to-move so parity/tempo stay identical
+                    const sfPlayed = await evaluateSideToMoveWithStockfish(fenBefore, sfDepthUsed, 1400, playedUci);
                     if (runId !== activeAnalysisRunId) return;
-                    if (sfAfter) {
-                        playerEvalAfter = -sfAfter.sideScore;
-                        cachedSfBefore = sfAfter;
+                    if (sfPlayed) {
+                        playerEvalAfter = sfPlayed.sideScore;
                     } else {
-                        // Keep evaluation consistent instead of mixing minimax depth-2 with Stockfish
                         playerEvalAfter = playerEvalBefore;
                         plyUsedStockfish = false;
                     }
@@ -2084,7 +2096,7 @@
                 const winPctAfter  = centipawnsToWinPercent(playerEvalAfter);
                 const winPctLoss   = exactBestMatch ? 0 : Math.max(0, winPctBefore - winPctAfter);
 
-                const isBestPlayed = exactBestMatch || cpLoss <= 20 || winPctLoss <= 2;
+                const isBestPlayed = exactBestMatch || cpLoss <= 20 || winPctLoss <= 2.5;
                 const isBookMove = i < 8 && cpLoss <= 35;
 
                 // Brilliant (!!) — True Piece Sacrifice of a Knight/Bishop/Rook/Queen that is the best move & winning
@@ -2099,14 +2111,14 @@
                 const allowsForcedMate = playerEvalAfter <= -80000;
                 const alreadyCrushingAfterMove = playerEvalAfter >= 600 && !allowsForcedMate;
 
-                // Blunder (??): Drops >= 300 cp (or forced mate, or >= 22% win% + >= 220 cp) while contested
+                // Blunder (??): Drops >= 20% win chance + >= 220 cp, or >= 300 cp in a contested position, or allows forced mate
                 const isBlunder = !isBestPlayed && !alreadyCrushingAfterMove && (
-                    allowsForcedMate || cpLoss >= 300 || (winPctLoss >= 22 && cpLoss >= 220)
+                    allowsForcedMate || (winPctLoss >= 20 && cpLoss >= 220) || (Math.abs(playerEvalBefore) < 250 && cpLoss >= 300)
                 );
 
-                // Mistake (?): Clear tactical/positional error (>= 140 cp, or >= 12% win% + >= 110 cp)
+                // Mistake (?): Meaningful win-probability drop (>= 11% win chance and >= 110 cp)
                 const isMistake = !isBestPlayed && !isBlunder && !alreadyCrushingAfterMove && (
-                    cpLoss >= 140 || (winPctLoss >= 12 && cpLoss >= 110)
+                    winPctLoss >= 11 && cpLoss >= 110
                 );
 
                 let rating = 'Okay', badgeStyle = 'bg-sky-500/20 text-sky-200 border-sky-400/30', symbol = '✓';
@@ -2121,7 +2133,7 @@
                     rating = 'Blunder'; badgeStyle = 'bg-rose-500/25 text-rose-200 border-rose-400/40'; symbol = '??';
                 } else if (isMistake) {
                     rating = 'Mistake'; badgeStyle = 'bg-amber-500/25 text-amber-200 border-amber-400/40'; symbol = '?';
-                } else if (cpLoss <= 65 && winPctLoss < 6) {
+                } else if (cpLoss <= 65 && winPctLoss < 7) {
                     rating = 'Good'; badgeStyle = 'bg-teal-500/25 text-teal-200 border-teal-400/40'; symbol = '<span class="material-symbols-rounded !text-[11px] align-middle">thumb_up</span>';
                 } else {
                     rating = 'Okay'; badgeStyle = 'bg-sky-500/20 text-sky-200 border-sky-400/30'; symbol = '✓';
