@@ -8,7 +8,7 @@
     <!-- Arcane Security Shield: Content Security Policy & Anti-Clickjacking -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; img-src 'self' https: data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://cdnjs.cloudflare.com https://formsubmit.co;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; img-src 'self' https: data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://formsubmit.co;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Chess Wiz — The Arcane Sanctuary</title>
     <script>
@@ -508,7 +508,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-semibold uppercase tracking-wider text-sky-200">Move-by-Move Breakdown</span>
                         <div class="flex items-center gap-2">
-                            <div id="start-analysis-summary-badges" class="flex items-center gap-1.5 text-[10px] font-semibold"></div>
+                            <div id="start-analysis-summary-badges" class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold"></div>
                             <button type="button" id="btn-start-visual-review" onclick="openVisualReviewMode()" class="hidden md3-btn md3-btn-primary !h-7 !px-2.5 !text-[11px] shadow-md">
                                 <span class="material-symbols-rounded !text-sm">visibility</span>
                                 <span>Visual Review</span>
@@ -727,7 +727,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-semibold uppercase tracking-wider text-sky-200">Cathedral Oracle Move Review</span>
                     <div class="flex items-center gap-2">
-                        <div id="analysis-summary-badges" class="flex items-center gap-1.5 text-[10px] font-semibold"></div>
+                        <div id="analysis-summary-badges" class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold"></div>
                         <button type="button" id="btn-postgame-visual-review" onclick="openVisualReviewMode()" class="hidden md3-btn md3-btn-primary !h-7 !px-2.5 !text-[11px] shadow-md">
                             <span class="material-symbols-rounded !text-sm">visibility</span>
                             <span>Visual Review</span>
@@ -1746,10 +1746,12 @@
         window.vrAutoplayTimer = null;
         window.vrReturnContext = 'start'; // 'start' or 'gameover'
 
-        // --- VERIFIED STOCKFISH.JS ENGINE (WITH EXPLICIT BLOB BOOTSTRAP) ---
+        // --- VERIFIED STOCKFISH.JS ENGINE (WITH EXPLICIT BLOB BOOTSTRAP & SERIALIZED SEARCH) ---
         let sfWorker = null;
         let isSfReady = false;
         let sfBootPromise = null;
+        let sfSearchChain = Promise.resolve();
+        let activeAnalysisRunId = 0;
 
         async function getStockfishEngine() {
             if (sfWorker && isSfReady) return sfWorker;
@@ -1767,9 +1769,7 @@
                         if (!res.ok) continue;
                         const rawCode = await res.text();
 
-                        // CRITICAL FIX: stockfish.js checks if self.location.href contains "stockfish"
-                        // or exports a STOCKFISH() factory function when run inside a Blob Worker.
-                        // This wrapper explicitly hooks STOCKFISH() to the Worker's onmessage/postMessage!
+                        // Hook STOCKFISH() factory if the bundle does not auto-attach self.onmessage inside a Blob Worker
                         const bootstrapCode = `
                             ${rawCode}
                             ;
@@ -1788,21 +1788,31 @@
                         `;
 
                         const blob = new Blob([bootstrapCode], { type: 'application/javascript' });
-                        const worker = new Worker(URL.createObjectURL(blob));
+                        const blobUrl = URL.createObjectURL(blob);
+                        const worker = new Worker(blobUrl);
 
                         const ready = await new Promise((resolve) => {
-                            const timeout = setTimeout(() => resolve(false), 4000);
+                            const finish = (ok) => {
+                                clearTimeout(timeout);
+                                worker.removeEventListener('message', onMsg);
+                                worker.removeEventListener('error', onErr);
+                                resolve(ok);
+                            };
+                            const timeout = setTimeout(() => finish(false), 6000);
+                            const onErr = (err) => {
+                                console.warn('Stockfish worker error:', err);
+                                finish(false);
+                            };
                             const onMsg = (e) => {
                                 const line = typeof e.data === 'string' ? e.data : '';
-                                if (line.includes('uciok')) {
-                                    clearTimeout(timeout);
-                                    worker.removeEventListener('message', onMsg);
-                                    resolve(true);
-                                }
+                                if (line.includes('uciok')) finish(true);
                             };
                             worker.addEventListener('message', onMsg);
+                            worker.addEventListener('error', onErr);
                             worker.postMessage('uci');
                         });
+
+                        URL.revokeObjectURL(blobUrl);
 
                         if (ready) {
                             worker.postMessage('setoption name Hash value 32');
@@ -1819,6 +1829,8 @@
                 }
 
                 sfBootPromise = null;
+                isSfReady = false;
+                console.warn('⚠️ [Stockfish 10] Unable to boot Stockfish Worker; falling back to local engine.');
                 return null;
             })();
 
@@ -1827,7 +1839,10 @@
 
         function syncStockfishReady(engine) {
             return new Promise((resolve) => {
-                const timeout = setTimeout(resolve, 1000);
+                const timeout = setTimeout(() => {
+                    engine.removeEventListener('message', onReady);
+                    resolve();
+                }, 1500);
                 const onReady = (e) => {
                     if (typeof e.data === 'string' && e.data.includes('readyok')) {
                         clearTimeout(timeout);
@@ -1840,55 +1855,68 @@
             });
         }
 
-        // Returns evaluation strictly from the SIDE-TO-MOVE's perspective (+ = side to move is winning)
-        async function evaluateSideToMoveWithStockfish(fen, depth = 10) {
-            const engine = await getStockfishEngine();
-            if (!engine || !isSfReady) return null;
+        // Serialized Stockfish evaluation strictly from SIDE-TO-MOVE's perspective (+ = side to move is winning)
+        function evaluateSideToMoveWithStockfish(fen, depth = 10, movetimeMs = 1800) {
+            const runTask = async () => {
+                const engine = await getStockfishEngine();
+                if (!engine || !isSfReady) return null;
 
-            await syncStockfishReady(engine);
+                await syncStockfishReady(engine);
 
-            return new Promise((resolve) => {
-                let sideScore = 0; // Always from the perspective of whoever's turn it is in `fen`
-                let bestUciMove = null;
+                return new Promise((resolve) => {
+                    let sideScore = 0;
+                    let bestUciMove = null;
+                    let settled = false;
 
-                const failsafe = setTimeout(() => {
-                    engine.removeEventListener('message', listener);
-                    engine.postMessage('stop');
-                    resolve(null);
-                }, 2500);
+                    const cleanup = (result) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(failsafe);
+                        engine.removeEventListener('message', listener);
+                        resolve(result);
+                    };
 
-                const listener = function(e) {
-                    const msg = typeof e.data === 'string' ? e.data : '';
+                    // Safety net: if movetime/depth stalls, send stop and wait briefly for bestmove so no stale message leaks
+                    const failsafe = setTimeout(() => {
+                        if (settled) return;
+                        engine.postMessage('stop');
+                        setTimeout(() => {
+                            cleanup(bestUciMove ? { sideScore, bestMoveUci: bestUciMove } : null);
+                        }, 300);
+                    }, Math.max(4500, movetimeMs + 2500));
 
-                    if (msg.startsWith('info ') && msg.includes(' score ')) {
-                        const match = msg.match(/score (cp|mate) (-?\d+)/);
-                        if (match) {
-                            const type = match[1];
-                            const val = parseInt(match[2], 10);
-                            if (type === 'mate') {
-                                sideScore = val > 0 ? (90000 - Math.abs(val) * 100) : (-90000 + Math.abs(val) * 100);
-                            } else {
-                                sideScore = val;
+                    const listener = function(e) {
+                        const msg = typeof e.data === 'string' ? e.data : '';
+
+                        if (msg.startsWith('info ') && msg.includes(' score ')) {
+                            const match = msg.match(/score (cp|mate) (-?\d+)/);
+                            if (match) {
+                                const type = match[1];
+                                const val = parseInt(match[2], 10);
+                                if (type === 'mate') {
+                                    sideScore = val > 0 ? (90000 - Math.abs(val) * 100) : (-90000 + Math.abs(val) * 100);
+                                } else {
+                                    sideScore = val;
+                                }
                             }
                         }
-                    }
 
-                    if (msg.startsWith('bestmove')) {
-                        clearTimeout(failsafe);
-                        const match = msg.match(/bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
-                        if (match) bestUciMove = match[1];
-                        engine.removeEventListener('message', listener);
-                        resolve({
-                            sideScore,
-                            bestMoveUci: bestUciMove
-                        });
-                    }
-                };
+                        if (msg.startsWith('bestmove')) {
+                            const match = msg.match(/bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
+                            if (match) bestUciMove = match[1];
+                            cleanup({ sideScore, bestMoveUci: bestUciMove });
+                        }
+                    };
 
-                engine.addEventListener('message', listener);
-                engine.postMessage(`position fen ${fen}`);
-                engine.postMessage(`go depth ${depth}`);
-            });
+                    engine.addEventListener('message', listener);
+                    engine.postMessage(`position fen ${fen}`);
+                    engine.postMessage(`go depth ${depth} movetime ${movetimeMs}`);
+                });
+            };
+
+            const next = sfSearchChain.then(runTask, runTask);
+            sfSearchChain = next.catch(() => {});
+            return next;
         }
 
         // Convert Stockfish UCI move (e.g. "b1c3") into chess.js verbose move object
@@ -1908,6 +1936,29 @@
             return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
         }
 
+        function evaluateFallbackBestMove(chessPos, isMax) {
+            const legal = chessPos.moves({ verbose: true }).sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+            let bestMove = legal[0] || null;
+            let bestWhiteEv = isMax ? -Infinity : Infinity;
+            let alpha = -Infinity, beta = Infinity;
+            for (const cand of legal) {
+                chessPos.move(cand);
+                const ev = minimaxSearch(chessPos, 1, alpha, beta, !isMax);
+                chessPos.undo();
+                if (isMax) {
+                    if (ev > bestWhiteEv) { bestWhiteEv = ev; bestMove = cand; }
+                    alpha = Math.max(alpha, bestWhiteEv);
+                } else {
+                    if (ev < bestWhiteEv) { bestWhiteEv = ev; bestMove = cand; }
+                    beta = Math.min(beta, bestWhiteEv);
+                }
+            }
+            return {
+                sideScore: isMax ? bestWhiteEv : -bestWhiteEv,
+                bestMove
+            };
+        }
+
         async function runMoveAnalysisIntoContainers(history, listId, summaryId) {
             const listEl = document.getElementById(listId);
             const summaryEl = document.getElementById(summaryId);
@@ -1915,6 +1966,7 @@
             const postVrBtn = document.getElementById('btn-postgame-visual-review');
             if (!listEl || !summaryEl) return;
 
+            const runId = ++activeAnalysisRunId;
             startVrBtn?.classList.add('hidden');
             postVrBtn?.classList.add('hidden');
 
@@ -1940,18 +1992,27 @@
             summaryEl.innerHTML = '';
 
             const engine = await getStockfishEngine();
-            if (engine && isSfReady) {
+            if (runId !== activeAnalysisRunId) return;
+
+            const useStockfish = Boolean(engine && isSfReady);
+            if (useStockfish) {
                 engine.postMessage('ucinewgame');
                 await syncStockfishReady(engine);
+                if (runId !== activeAnalysisRunId) return;
             }
 
             const sim = new Chess();
+            let cachedSfBefore = null;
+            let sfMovesCount = 0;
+            let fallbackMovesCount = 0;
 
             for (let i = 0; i < history.length; i++) {
                 await new Promise(resolve => setTimeout(resolve, 0));
+                if (runId !== activeAnalysisRunId) return;
+
                 const progEl = document.getElementById(`analysis-progress-${listId}`);
                 if (progEl) {
-                    const tag = isSfReady ? 'Stockfish 10 Engine' : 'Tactical Engine (Depth 2)';
+                    const tag = useStockfish ? 'Stockfish 10 Engine' : 'Tactical Engine (Depth 2)';
                     progEl.querySelector('span:last-child').textContent = `${tag} Analyzing (${Math.round((i / history.length) * 100)}%)...`;
                 }
 
@@ -1959,73 +2020,72 @@
                 const turnColor = played.color;
                 const isMax = turnColor === 'w';
 
-                let playerEvalBefore = 0; // Score of the best move from the current player's perspective
-                let playerEvalAfter = 0;  // Score of the played move from the current player's perspective
+                let playerEvalBefore = 0;
+                let playerEvalAfter = 0;
                 let bestMove = null;
+                let plyUsedStockfish = false;
 
-                if (isSfReady) {
-                    // 1. Stockfish evaluation BEFORE move (from current player's perspective)
-                    const sfBefore = await evaluateSideToMoveWithStockfish(sim.fen(), 10);
+                if (useStockfish) {
+                    const sfBefore = cachedSfBefore || await evaluateSideToMoveWithStockfish(sim.fen(), 10, 1800);
+                    if (runId !== activeAnalysisRunId) return;
                     if (sfBefore) {
                         playerEvalBefore = sfBefore.sideScore;
                         bestMove = uciToMoveObj(sim, sfBefore.bestMoveUci);
+                        plyUsedStockfish = Boolean(bestMove);
                     }
+                }
+                cachedSfBefore = null;
+
+                if (!plyUsedStockfish) {
+                    const fb = evaluateFallbackBestMove(sim, isMax);
+                    playerEvalBefore = fb.sideScore;
+                    bestMove = fb.bestMove;
                 }
 
-                // Fallback or if Stockfish missed bestMove object
-                if (!bestMove) {
-                    const legal = sim.moves({ verbose: true }).sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
-                    bestMove = legal[0];
-                    let bestWhiteEv = isMax ? -Infinity : Infinity;
-                    let alpha = -Infinity, beta = Infinity;
-                    for (const cand of legal) {
-                        sim.move(cand);
-                        const ev = minimaxSearch(sim, 1, alpha, beta, !isMax);
-                        sim.undo();
-                        if (isMax) {
-                            if (ev > bestWhiteEv) { bestWhiteEv = ev; bestMove = cand; }
-                            alpha = Math.max(alpha, bestWhiteEv);
-                        } else {
-                            if (ev < bestWhiteEv) { bestWhiteEv = ev; bestMove = cand; }
-                            beta = Math.min(beta, bestWhiteEv);
-                        }
-                    }
-                    playerEvalBefore = isMax ? bestWhiteEv : -bestWhiteEv;
-                }
+                const exactBestMatch = Boolean(
+                    bestMove &&
+                    played.from === bestMove.from &&
+                    played.to === bestMove.to &&
+                    (!bestMove.promotion || played.promotion === bestMove.promotion)
+                );
 
                 // Play the actual move on the board
                 sim.move(played);
                 const fenAfter = sim.fen();
 
                 if (sim.in_checkmate()) {
-                    // The player who just moved delivered Checkmate!
                     playerEvalAfter = 99999;
                 } else if (sim.in_draw() || sim.in_stalemate() || sim.in_threefold_repetition()) {
                     playerEvalAfter = 0;
-                } else if (isSfReady) {
-                    // 2. Stockfish evaluation AFTER move (it is now the OPPONENT'S turn, so negate their sideScore!)
-                    const sfAfter = await evaluateSideToMoveWithStockfish(fenAfter, 10);
+                } else if (plyUsedStockfish && exactBestMatch) {
+                    playerEvalAfter = playerEvalBefore;
+                } else if (plyUsedStockfish) {
+                    const sfAfter = await evaluateSideToMoveWithStockfish(fenAfter, 10, 1800);
+                    if (runId !== activeAnalysisRunId) return;
                     if (sfAfter) {
                         playerEvalAfter = -sfAfter.sideScore;
+                        cachedSfBefore = sfAfter;
                     } else {
-                        const rawW = minimaxSearch(sim, 1, -Infinity, Infinity, !isMax);
-                        playerEvalAfter = isMax ? rawW : -rawW;
+                        // Keep evaluation consistent instead of mixing minimax depth-2 with Stockfish
+                        playerEvalAfter = playerEvalBefore;
+                        plyUsedStockfish = false;
                     }
                 } else {
                     const rawW = minimaxSearch(sim, 1, -Infinity, Infinity, !isMax);
                     playerEvalAfter = isMax ? rawW : -rawW;
                 }
 
-                // If the player played the exact move Stockfish recommended, cpLoss is 0
-                const exactBestMatch = bestMove && played.from === bestMove.from && played.to === bestMove.to;
+                if (plyUsedStockfish) sfMovesCount++;
+                else fallbackMovesCount++;
+
                 const cpLoss = exactBestMatch ? 0 : Math.max(0, playerEvalBefore - playerEvalAfter);
 
                 const winPctBefore = centipawnsToWinPercent(playerEvalBefore);
                 const winPctAfter  = centipawnsToWinPercent(playerEvalAfter);
                 const winPctLoss   = exactBestMatch ? 0 : Math.max(0, winPctBefore - winPctAfter);
 
-                const isBestPlayed = exactBestMatch || cpLoss <= 15;
-                const isBookMove = i < 8 && cpLoss <= 30;
+                const isBestPlayed = exactBestMatch || cpLoss <= 20 || winPctLoss <= 2;
+                const isBookMove = i < 8 && cpLoss <= 35;
 
                 // Brilliant (!!) — True Piece Sacrifice of a Knight/Bishop/Rook/Queen that is the best move & winning
                 const movedVal = PIECE_VALUES[played.piece] || 0;
@@ -2036,18 +2096,17 @@
                 const isDirectSacrifice = isImportantPiece && canRecaptureMovedPiece && (movedVal - capturedVal >= 200);
                 const isWinningSacrifice = isBestPlayed && isDirectSacrifice && (playerEvalAfter >= 150 || sim.in_checkmate());
 
-                // Did this move allow forced mate or lose a piece while the game was still contested?
                 const allowsForcedMate = playerEvalAfter <= -80000;
                 const alreadyCrushingAfterMove = playerEvalAfter >= 600 && !allowsForcedMate;
 
-                // Blunder (??): Drops >= 260 cp (a full minor piece or forced mate) AND wasn't already up +600
+                // Blunder (??): Drops >= 300 cp (or forced mate, or >= 22% win% + >= 220 cp) while contested
                 const isBlunder = !isBestPlayed && !alreadyCrushingAfterMove && (
-                    allowsForcedMate || cpLoss >= 260 || (winPctLoss >= 22 && cpLoss >= 180)
+                    allowsForcedMate || cpLoss >= 300 || (winPctLoss >= 22 && cpLoss >= 220)
                 );
 
-                // Mistake (?): Drops 110 to 259 cp (a pawn or tactical error)
+                // Mistake (?): Clear tactical/positional error (>= 140 cp, or >= 12% win% + >= 110 cp)
                 const isMistake = !isBestPlayed && !isBlunder && !alreadyCrushingAfterMove && (
-                    cpLoss >= 110 || (winPctLoss >= 11 && cpLoss >= 85)
+                    cpLoss >= 140 || (winPctLoss >= 12 && cpLoss >= 110)
                 );
 
                 let rating = 'Okay', badgeStyle = 'bg-sky-500/20 text-sky-200 border-sky-400/30', symbol = '✓';
@@ -2062,7 +2121,7 @@
                     rating = 'Blunder'; badgeStyle = 'bg-rose-500/25 text-rose-200 border-rose-400/40'; symbol = '??';
                 } else if (isMistake) {
                     rating = 'Mistake'; badgeStyle = 'bg-amber-500/25 text-amber-200 border-amber-400/40'; symbol = '?';
-                } else if (cpLoss <= 45) {
+                } else if (cpLoss <= 65 && winPctLoss < 6) {
                     rating = 'Good'; badgeStyle = 'bg-teal-500/25 text-teal-200 border-teal-400/40'; symbol = '<span class="material-symbols-rounded !text-[11px] align-middle">thumb_up</span>';
                 } else {
                     rating = 'Okay'; badgeStyle = 'bg-sky-500/20 text-sky-200 border-sky-400/30'; symbol = '✓';
@@ -2110,7 +2169,14 @@
                 `;
             }
 
+            const engineBadge = sfMovesCount > 0 && fallbackMovesCount === 0
+                ? `<span class="px-1.5 py-0.5 rounded border border-emerald-400/40 bg-emerald-500/20 text-emerald-200">Stockfish 10</span>`
+                : sfMovesCount > 0
+                    ? `<span class="px-1.5 py-0.5 rounded border border-amber-400/40 bg-amber-500/20 text-amber-200">Stockfish 10 (Partial)</span>`
+                    : `<span class="px-1.5 py-0.5 rounded border border-rose-400/40 bg-rose-500/20 text-rose-200">Fallback Depth 2</span>`;
+
             const badgesHTML = `
+                ${engineBadge}
                 <span class="px-1.5 py-0.5 rounded border border-transparent bg-cyan-400/20 text-cyan-200 flex items-center gap-1">!! <span>${counts.Brilliant}</span></span>
                 <span class="px-1.5 py-0.5 rounded border border-stone-400/30 bg-stone-500/20 text-stone-300 flex items-center gap-1"><span class="material-symbols-rounded !text-[11px]">menu_book</span> <span>${counts.Book}</span></span>
                 <span class="px-1.5 py-0.5 rounded border border-transparent bg-emerald-500/20 text-emerald-200 flex items-center gap-1">★ <span>${counts.Best}</span></span>
@@ -2749,73 +2815,6 @@
 
         /* 8. WIZARD AI */
         const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-        // --- STOCKFISH.JS GRANDMASTER ENGINE INTEGRATION ---
-
-        async function getStockfishEngine() {
-            if (sfWorker && isSfReady) return sfWorker;
-            
-            return new Promise((resolve) => {
-                // The cleanest way to load a cross-origin Web Worker without fetch/CORS blocks
-                const blob = new Blob(["importScripts('https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js');"], { type: 'application/javascript' });
-                sfWorker = new Worker(URL.createObjectURL(blob));
-                
-                const bootListener = (e) => {
-                    const msg = typeof e.data === 'string' ? e.data : '';
-                    // Must wait for the engine to officially declare it is awake!
-                    if (msg === 'uciok') {
-                        sfWorker.removeEventListener('message', bootListener);
-                        isSfReady = true;
-                        resolve(sfWorker);
-                    }
-                };
-                
-                sfWorker.addEventListener('message', bootListener);
-                sfWorker.postMessage('uci'); // Wake up the engine
-            });
-        }
-
-        async function evaluateFenWithStockfish(fen, depth = 10) {
-            const engine = await getStockfishEngine();
-            return new Promise(resolve => {
-                let currentScore = 0;
-                let bestUciMove = null;
-                
-                // FAILSAFE TIMEOUT: Guarantees the progress bar will NEVER get permanently stuck!
-                const failsafe = setTimeout(() => {
-                    engine.removeEventListener('message', listener);
-                    resolve({ score: currentScore, bestMove: bestUciMove });
-                }, 2500);
-                
-                const listener = function(e) {
-                    const msg = typeof e.data === 'string' ? e.data : '';
-                    
-                    if (msg.includes('info depth')) {
-                        const match = msg.match(/score (cp|mate) (-?\d+)/);
-                        if (match) {
-                            const val = parseInt(match[2], 10);
-                            currentScore = match[1] === 'mate' 
-                                ? (val > 0 ? 90000 - val : -90000 - val) 
-                                : val;
-                        }
-                    }
-                    
-                    // Once Stockfish hits the target depth, it spits out the final answer
-                    if (msg.startsWith('bestmove')) {
-                        clearTimeout(failsafe);
-                        const match = msg.match(/bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
-                        if (match) bestUciMove = match[1];
-                        
-                        engine.removeEventListener('message', listener);
-                        resolve({ score: currentScore, bestMove: bestUciMove });
-                    }
-                };
-                
-                engine.addEventListener('message', listener);
-                engine.postMessage('ucinewgame');
-                engine.postMessage(`position fen ${fen}`);
-                engine.postMessage(`go depth ${depth}`);
-            });
-        }
         function evaluateBoard(g) {
             if (g.in_checkmate()) return g.turn() === 'w' ? -99999 : 99999;
             if (g.in_draw()) return 0;
