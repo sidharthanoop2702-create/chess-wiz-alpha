@@ -1896,7 +1896,8 @@
                             const infoDepth = depthMatch ? parseInt(depthMatch[1], 10) : 0;
                             const isBound = msg.includes('upperbound') || msg.includes('lowerbound');
                             const match = msg.match(/score (cp|mate) (-?\d+)/);
-                            if (match && (!isBound || infoDepth > exactScoreDepth)) {
+                            // Never let an incomplete aspiration upperbound/lowerbound overwrite a completed exact depth score
+                            if (match && (!isBound || exactScoreDepth === -1)) {
                                 const type = match[1];
                                 const val = parseInt(match[2], 10);
                                 sideScore = type === 'mate'
@@ -1904,8 +1905,10 @@
                                     : val;
                                 if (!isBound && infoDepth >= exactScoreDepth) {
                                     exactScoreDepth = infoDepth;
+                                    if (infoDepth > reachedDepth) reachedDepth = infoDepth;
+                                } else if (exactScoreDepth === -1 && infoDepth > reachedDepth) {
+                                    reachedDepth = infoDepth;
                                 }
-                                if (infoDepth > reachedDepth) reachedDepth = infoDepth;
                             }
                         }
 
@@ -2110,15 +2113,18 @@
 
                 const allowsForcedMate = playerEvalAfter <= -80000;
                 const alreadyCrushingAfterMove = playerEvalAfter >= 600 && !allowsForcedMate;
+                const stillWinningAfterMove = playerEvalAfter >= 150 && !allowsForcedMate;
 
-                // Blunder (??): Drops >= 20% win chance + >= 220 cp, or >= 300 cp in a contested position, or allows forced mate
-                const isBlunder = !isBestPlayed && !alreadyCrushingAfterMove && (
-                    allowsForcedMate || (winPctLoss >= 20 && cpLoss >= 220) || (Math.abs(playerEvalBefore) < 250 && cpLoss >= 300)
+                // Blunder (??): Drops into forced mate, or drops >= 25% win chance & >= 260 cp while falling below +150, or >= 320 cp in a contested position
+                const isBlunder = !isBestPlayed && !alreadyCrushingAfterMove && !stillWinningAfterMove && (
+                    allowsForcedMate || (winPctLoss >= 25 && cpLoss >= 260) || (Math.abs(playerEvalBefore) < 250 && cpLoss >= 320)
                 );
 
-                // Mistake (?): Meaningful win-probability drop (>= 11% win chance and >= 110 cp)
+                // Mistake (?): Clear error (>= 14% win chance and >= 130 cp), or missing a huge win while still staying >= +150
                 const isMistake = !isBestPlayed && !isBlunder && !alreadyCrushingAfterMove && (
-                    winPctLoss >= 11 && cpLoss >= 110
+                    stillWinningAfterMove
+                        ? (winPctLoss >= 20 && cpLoss >= 250)
+                        : (winPctLoss >= 14 && cpLoss >= 130)
                 );
 
                 let rating = 'Okay', badgeStyle = 'bg-sky-500/20 text-sky-200 border-sky-400/30', symbol = '✓';
