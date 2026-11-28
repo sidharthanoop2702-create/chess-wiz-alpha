@@ -290,6 +290,16 @@
                         </div>
                     </div>
                     <input type="range" id="settings-volume-slider" class="md3-slider" min="0" max="100" value="85" oninput="handleVolumeSliderChange(this.value)">
+                    <div class="flex items-center justify-between pt-2.5 mt-2.5 border-t border-white/10">
+                        <div>
+                            <div class="text-xs font-semibold text-white">Cathedral Sanctuary Ambience</div>
+                            <div class="text-[10px] text-white/55">Atmospheric organ &amp; wind drone</div>
+                        </div>
+                        <button type="button" id="btn-ambient-toggle" onclick="CathedralAudio.toggleAmbient()" class="md3-btn md3-btn-tonal !h-8 !px-3 !text-xs border border-purple-300/30 flex items-center gap-1.5">
+                            <span id="ambient-status-icon" class="material-symbols-rounded !text-sm text-purple-300">graphic_eq</span>
+                            <span id="ambient-status-label">Off</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2.5">
@@ -604,11 +614,6 @@
             <span class="material-symbols-rounded !text-sm">hourglass_bottom</span>
             <span id="clock-b-text">10:00</span>
         </div>
-        <!-- Ambient Cathedral Sound Toggle -->
-        <button onclick="CathedralAudio.toggleAmbient()" id="btn-ambient-toggle" title="Toggle Cathedral Ambience" class="px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/85 border border-white/15 text-white/80 text-[11px] flex items-center gap-1 transition">
-            <span class="material-symbols-rounded !text-sm">graphic_eq</span>
-            <span id="ambient-status-label">Ambience: Off</span>
-        </button>
     </div>
 
     <!-- PUZZLE RUSH / SURVIVAL HUD -->
@@ -1033,11 +1038,17 @@
                     Tone.Destination.mute = !this.enabled || this.volumePercent <= 0;
                     if (this.volumePercent > 0) Tone.Destination.volume.value = -36 + (this.volumePercent / 100) * 38;
                 }
+                if (typeof CathedralAudio !== 'undefined') {
+                    CathedralAudio.syncVolume(this.volumePercent, !this.enabled);
+                }
             }
             setMuted(m) {
                 this.enabled = !m;
                 if (this.initialized && typeof Tone !== 'undefined' && Tone.Destination) {
                     Tone.Destination.mute = m || this.volumePercent <= 0;
+                }
+                if (typeof CathedralAudio !== 'undefined') {
+                    CathedralAudio.syncVolume(this.volumePercent, m);
                 }
             }
             playTactile() {
@@ -2741,6 +2752,7 @@
             // --- STANDARD AI & PVP MODE ---
             if (chess.in_checkmate()) {
                 sound.playFanfare();
+                CathedralAudio.playCheckmateThunder();
                 showToast(`Checkmate! ${chess.turn() === 'w' ? 'Obsidian' : 'Marble'} Triumphs!`);
                 if (autoSaveOnEnd) saveGameplayToFile(true);
                 setTimeout(showGameOverModal, 650);
@@ -4646,45 +4658,129 @@
             }
         };
 
-        // --- 7. AMBIENT CATHEDRAL SOUNDSCAPE & REVIEW CHIMES (TONE.JS) ---
+        // --- 7. AMBIENT CATHEDRAL SOUNDSCAPE, THUNDER & REVIEW CHIMES (LINKED TO SETTINGS VOLUME) ---
         const CathedralAudio = {
             playing: false,
             drone: null,
             reverb: null,
             reviewSynth: null,
+            thunderNoise: null,
+            thunderFilter: null,
+            thunderSub: null,
+
+            computeDroneDb(percent) {
+                const p = Math.max(0, Math.min(100, Number(percent)));
+                return -48 + (p / 100) * 30;
+            },
+
+            syncVolume(volumePercent, isMuted) {
+                const p = Math.max(0, Math.min(100, Number(volumePercent)));
+                const muted = Boolean(isMuted) || p <= 0;
+
+                if (this.drone) {
+                    this.drone.volume.value = muted ? -Infinity : this.computeDroneDb(p);
+                }
+                if (this.reviewSynth) {
+                    this.reviewSynth.volume.value = muted ? -Infinity : (-32 + (p / 100) * 20);
+                }
+                if (this.thunderNoise) {
+                    this.thunderNoise.volume.value = muted ? -Infinity : (-26 + (p / 100) * 22);
+                }
+                if (this.thunderSub) {
+                    this.thunderSub.volume.value = muted ? -Infinity : (-24 + (p / 100) * 20);
+                }
+            },
+
+            ensureReverb() {
+                if (!this.reverb && typeof Tone !== 'undefined') {
+                    this.reverb = new Tone.Reverb({ decay: 6.5, wet: 0.75 }).toDestination();
+                }
+                return this.reverb;
+            },
 
             async toggleAmbient() {
                 if (typeof Tone === 'undefined') return;
                 await Tone.start();
+                const btn = document.getElementById('btn-ambient-toggle');
                 const lbl = document.getElementById('ambient-status-label');
+                const curVol = typeof sound !== 'undefined' ? sound.volumePercent : 85;
+                const curMuted = typeof sound !== 'undefined' ? !sound.enabled : false;
+
                 if (!this.playing) {
-                    if (!this.reverb) {
-                        this.reverb = new Tone.Reverb({ decay: 6.5, wet: 0.75 }).toDestination();
+                    const rev = this.ensureReverb();
+                    if (!this.drone) {
                         this.drone = new Tone.PolySynth(Tone.Synth, {
                             oscillator: { type: 'sine' },
                             envelope: { attack: 2.5, decay: 1, sustain: 0.8, release: 3 }
-                        }).connect(this.reverb);
-                        this.drone.volume.value = -24;
+                        }).connect(rev);
                     }
+                    this.syncVolume(curVol, curMuted);
                     this.drone.triggerAttack(['D2', 'A2', 'F3']);
                     this.playing = true;
-                    if (lbl) lbl.textContent = 'Ambience: On';
+                    if (lbl) lbl.textContent = 'On';
+                    btn?.classList.add('md3-btn-primary');
+                    btn?.classList.remove('md3-btn-tonal');
                 } else {
                     this.drone?.releaseAll();
                     this.playing = false;
-                    if (lbl) lbl.textContent = 'Ambience: Off';
+                    if (lbl) lbl.textContent = 'Off';
+                    btn?.classList.remove('md3-btn-primary');
+                    btn?.classList.add('md3-btn-tonal');
                 }
+                if (typeof sound !== 'undefined') sound.playSelect();
+            },
+
+            async playCheckmateThunder() {
+                if (typeof Tone === 'undefined') return;
+                if (typeof sound !== 'undefined' && (!sound.enabled || sound.volumePercent <= 0)) return;
+                try {
+                    await Tone.start();
+                    const rev = this.ensureReverb();
+
+                    if (!this.thunderFilter) {
+                        this.thunderFilter = new Tone.Filter({
+                            type: 'lowpass',
+                            frequency: 190,
+                            rolloff: -24
+                        }).connect(rev);
+                    }
+                    if (!this.thunderNoise) {
+                        this.thunderNoise = new Tone.NoiseSynth({
+                            noise: { type: 'brown' },
+                            envelope: { attack: 0.08, decay: 2.4, sustain: 0.15, release: 2.2 }
+                        }).connect(this.thunderFilter);
+                    }
+                    if (!this.thunderSub) {
+                        this.thunderSub = new Tone.MembraneSynth({
+                            pitchDecay: 0.18,
+                            octaves: 4,
+                            envelope: { attack: 0.02, decay: 1.6, sustain: 0, release: 1.4 }
+                        }).connect(rev);
+                    }
+
+                    const curVol = typeof sound !== 'undefined' ? sound.volumePercent : 85;
+                    this.syncVolume(curVol, false);
+
+                    const now = Tone.now();
+                    // Initial cathedral thunderclap + sub-bass shockwave
+                    this.thunderSub.triggerAttackRelease('C1', '1n', now);
+                    this.thunderNoise.triggerAttackRelease('2.2s', now + 0.03);
+                    // Secondary rolling aftershock echo across the vault
+                    this.thunderNoise.triggerAttackRelease('1.8s', now + 0.65);
+                } catch (e) {}
             },
 
             playReviewStepChime(isForward = true) {
                 if (typeof Tone === 'undefined') return;
+                if (typeof sound !== 'undefined' && (!sound.enabled || sound.volumePercent <= 0)) return;
                 if (!this.reviewSynth) {
                     this.reviewSynth = new Tone.Synth({
                         oscillator: { type: 'triangle' },
                         envelope: { attack: 0.01, decay: 0.15, sustain: 0, release: 0.2 }
                     }).toDestination();
-                    this.reviewSynth.volume.value = -14;
                 }
+                const curVol = typeof sound !== 'undefined' ? sound.volumePercent : 85;
+                this.syncVolume(curVol, false);
                 this.reviewSynth.triggerAttackRelease(isForward ? 'E5' : 'C5', '16n');
             }
         };
