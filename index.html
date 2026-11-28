@@ -160,7 +160,7 @@
                 </button>
                 <button type="button" id="btn-start-analyse" onclick="toggleStartAnalysePanel()" class="md3-btn md3-btn-tonal !h-10 !text-xs border border-sky-300/30 shadow-md">
                     <span id="start-analyse-icon" class="material-symbols-rounded !text-base text-sky-300">analytics</span>
-                    <span id="start-analyse-label">Analyse</span>
+                    <span id="start-analyse-label">Analyze</span>
                 </button>
                 <button type="button" id="btn-start-customize" onclick="toggleStartCustomizePanel()" class="md3-btn md3-btn-tonal !h-10 !text-xs border border-amber-300/30 shadow-md">
                     <span id="start-customize-icon" class="material-symbols-rounded !text-base text-amber-200">palette</span>
@@ -578,6 +578,49 @@
             </div>
          </div>
       </div>
+
+      <!-- LIVE CRYSTAL EVALUATION BAR (Right Edge) -->
+    <div id="eval-bar-container" class="fixed right-3 top-1/2 -translate-y-1/2 z-30 hidden md:flex flex-col items-center gap-1.5 pointer-events-none select-none">
+        <span id="eval-bar-score" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-black/70 border border-white/15 text-amber-200 shadow">0.0</span>
+        <div class="w-3.5 h-64 rounded-full bg-zinc-900 border border-amber-400/35 overflow-hidden shadow-lg relative flex flex-col justify-end">
+            <div id="eval-bar-white-fill" class="w-full bg-gradient-to-t from-stone-200 via-amber-50 to-white transition-all duration-500 ease-out" style="height: 50%;"></div>
+        </div>
+    </div>
+
+    <!-- SANCTUARY CLOCKS & OPENING EXPLORER BAR -->
+    <div id="sanctuary-match-bar" class="fixed top-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 pointer-events-auto">
+        <!-- Marble (White) Clock -->
+        <div id="clock-w-box" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-stone-100/90 text-zinc-900 border border-amber-300/60 shadow font-mono text-xs font-bold">
+            <span class="material-symbols-rounded !text-sm">hourglass_top</span>
+            <span id="clock-w-text">10:00</span>
+        </div>
+        <!-- Opening Explorer Name Tag -->
+        <div id="opening-name-pill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-amber-400/30 text-amber-200 text-[11px] font-semibold shadow">
+            <span class="material-symbols-rounded !text-sm text-amber-300">menu_book</span>
+            <span id="opening-name-text">Starting Position</span>
+        </div>
+        <!-- Obsidian (Black) Clock -->
+        <div id="clock-b-box" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/90 text-stone-100 border border-white/20 shadow font-mono text-xs font-bold">
+            <span class="material-symbols-rounded !text-sm">hourglass_bottom</span>
+            <span id="clock-b-text">10:00</span>
+        </div>
+        <!-- Ambient Cathedral Sound Toggle -->
+        <button onclick="CathedralAudio.toggleAmbient()" id="btn-ambient-toggle" title="Toggle Cathedral Ambience" class="px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/85 border border-white/15 text-white/80 text-[11px] flex items-center gap-1 transition">
+            <span class="material-symbols-rounded !text-sm">graphic_eq</span>
+            <span id="ambient-status-label">Ambience: Off</span>
+        </button>
+    </div>
+
+    <!-- PUZZLE RUSH / SURVIVAL HUD -->
+    <div id="puzzle-rush-hud" class="fixed top-28 left-1/2 -translate-x-1/2 z-30 hidden items-center gap-4 px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-950/90 via-zinc-900/95 to-amber-950/90 border border-rose-400/40 shadow-2xl text-white">
+        <div class="flex items-center gap-1.5 text-amber-300 font-mono font-bold text-sm">
+            <span class="material-symbols-rounded !text-base">timer</span>
+            <span id="rush-timer-text">03:00</span>
+        </div>
+        <div class="text-xs font-bold text-emerald-300">Score: <span id="rush-score-text">0</span></div>
+        <div id="rush-lives-text" class="text-sm tracking-widest">❤️❤️❤️</div>
+        <button onclick="PuzzleRush.stop()" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-500/30 border border-white/15">Exit Rush</button>
+    </div>
 
     <!-- Top Status HUD (Hidden until Enter the Cathedral) -->
     <header id="top-hud-bar" class="fixed top-4 left-1/2 z-10 w-[95%] max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-2 hud-top-hidden">
@@ -2483,6 +2526,10 @@
                 syncBoardWithEngine(false);
                 clearSelectionAndHighlights();
                 sound.playMove();
+                CathedralAudio.playReviewStepChime(targetPly >= (window.vrCurrentPly || 0));
+                DaisGraveyard.sync();
+                OpeningExplorer.update();
+                EvalBar.update();
 
                 if (counterEl) counterEl.textContent = `Move ${window.vrCurrentPly} of ${maxPly}`;
                 if (moveTextEl) moveTextEl.textContent = `${step.moveNum}${step.turnColor === 'w' ? '.' : '...'} ${step.san}`;
@@ -2600,6 +2647,12 @@
             clearSelectionAndHighlights();
             updateUIStatus(); updateCapturedCounts(); syncHintButtonUI();
             syncGameToCloud(true, chess.game_over());
+            SanctuaryClocks.onMoveCompleted(result.color);
+            CathedralVFX.triggerForMove(result);
+            DaisGraveyard.sync();
+            OpeningExplorer.update();
+            EvalBar.update();
+            setTimeout(() => PremoveQueue.tryExecute(), 120);
 
             // Trigger AI Commentary when the player completes a move
             if (!anim.isPuzzleAutoReply && gameMode === 'ai' && result.color === playerColor) {
@@ -2617,6 +2670,7 @@
                 if (!anim.isPuzzleAutoReply) {
                     if (expected && (result.from !== expected.from || result.to !== expected.to || (expected.promotion && result.promotion !== expected.promotion))) {
                         puzzleWrongMoveActive = true;
+                        PuzzleRush.onWrongMove();
                         sound.playCheck();
                         updateUIStatus();
                         syncHintButtonUI();
@@ -2638,6 +2692,8 @@
                 if (currentPuzzleStep >= pz.solution.length) {
                     sound.playFanfare();
                     solvedInCurrentBatch.add(currentPuzzleIndex);
+                    DailyTrial.markSolved();
+                    PuzzleRush.onPuzzleSolved();
 
                     // Did the player complete all 3 puzzles in this level?
                     if (solvedInCurrentBatch.size >= WIZARD_PUZZLES.length) {
@@ -3091,7 +3147,27 @@
 
         function handleCanvasClick(cx, cy) {
             if (isAnimating || isStartMenuOpen || chess.game_over()) return;
-            if (gameMode === 'ai' && chess.turn() !== playerColor) return;
+            if (gameMode === 'ai' && chess.turn() !== playerColor) {
+                const r = renderer.domElement.getBoundingClientRect();
+                pointerNDC.x = ((cx - r.left) / r.width) * 2 - 1;
+                pointerNDC.y = -((cy - r.top) / r.height) * 2 + 1;
+                raycaster.setFromCamera(pointerNDC, camera);
+                const pmHits = raycaster.intersectObjects(Object.values(squareMeshes), false);
+                const pmSq = pmHits[0]?.object?.userData?.square;
+                if (pmSq) {
+                    if (!window._premoveFrom) {
+                        const pc = chess.get(pmSq);
+                        if (pc && pc.color === playerColor) {
+                            window._premoveFrom = pmSq;
+                            showToast(`Premove selected: ${pmSq.toUpperCase()}`);
+                        }
+                    } else {
+                        if (window._premoveFrom !== pmSq) PremoveQueue.set(window._premoveFrom, pmSq);
+                        window._premoveFrom = null;
+                    }
+                }
+                return;
+            }
 
             const rect = renderer.domElement.getBoundingClientRect();
             pointerNDC.x = ((cx - rect.left) / rect.width) * 2 - 1;
@@ -3582,6 +3658,12 @@
             document.getElementById('puzzle-banner').classList.add('hidden');
             chess.reset(); lastMoveSquares = []; clearSelectionAndHighlights();
             syncBoardWithEngine(true); syncHintButtonUI(); sound.playSelect();
+            SanctuaryClocks.resetAndStart();
+            DaisGraveyard.sync();
+            OpeningExplorer.update();
+            EvalBar.update(0);
+            PremoveQueue.clear();
+            BoardArrows.clear();
 
             // Immediately save the new match upon clicking "Enter the Cathedral"
             window.syncGameToCloud(true, false);
@@ -4161,6 +4243,640 @@
             populateStartMenuPuzzles();
             syncDifficultyUI(); syncSoundUI(); syncHintButtonUI();
             syncBoardWithEngine(false); animate();
+        };
+
+        // =========================================================================
+        // CHESS WIZ — 10-FEATURE CATHEDRAL EXPANSION PACK
+        // =========================================================================
+
+        // --- 1. SANCTUARY CHESS CLOCKS (3+2 BLITZ, 10+0 RAPID, UNLIMITED) ---
+        const SanctuaryClocks = {
+            preset: 'unlimited',
+            timeMs: { w: 0, b: 0 },
+            incrementMs: 0,
+            intervalId: null,
+            active: false,
+
+            setPreset(preset) {
+                this.preset = preset;
+                document.querySelectorAll('.tc-btn').forEach(btn => {
+                    const isSel = btn.dataset.tc === preset;
+                    btn.className = isSel
+                        ? 'tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/30 border border-amber-400/50 text-amber-100'
+                        : 'tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/15 text-white/75 hover:bg-white/15';
+                });
+                if (typeof showToast === 'function') showToast(`Clock set to: ${preset.toUpperCase()}`);
+            },
+
+            resetAndStart() {
+                this.stop();
+                const wBox = document.getElementById('clock-w-box');
+                const bBox = document.getElementById('clock-b-box');
+                if (this.preset === 'unlimited' || PuzzleRush.active || DailyTrial.active) {
+                    wBox?.classList.add('hidden'); bBox?.classList.add('hidden');
+                    return;
+                }
+                const [mins, inc] = this.preset.split('+').map(Number);
+                this.timeMs = { w: mins * 60000, b: mins * 60000 };
+                this.incrementMs = (inc || 0) * 1000;
+                this.active = true;
+                wBox?.classList.remove('hidden'); wBox?.classList.add('flex');
+                bBox?.classList.remove('hidden'); bBox?.classList.add('flex');
+                this.render();
+
+                let lastTick = performance.now();
+                this.intervalId = setInterval(() => {
+                    if (!this.active || chess.game_over()) { this.stop(); return; }
+                    const now = performance.now();
+                    const dt = now - lastTick;
+                    lastTick = now;
+
+                    const turn = chess.turn();
+                    this.timeMs[turn] = Math.max(0, this.timeMs[turn] - dt);
+                    this.render();
+
+                    if (this.timeMs[turn] <= 0) {
+                        this.stop();
+                        const winner = turn === 'w' ? 'Obsidian (Black)' : 'Marble (White)';
+                        if (typeof showToast === 'function') showToast(`⏱️ Flagged on Time! ${winner} wins!`);
+                        if (typeof handleGameOver === 'function') handleGameOver(`Time Expired — ${winner} Wins`);
+                    }
+                }, 100);
+            },
+
+            onMoveCompleted(movedColor) {
+                if (!this.active) return;
+                this.timeMs[movedColor] += this.incrementMs;
+                this.render();
+            },
+
+            stop() {
+                this.active = false;
+                if (this.intervalId) { clearInterval(this.intervalId); this.intervalId = null; }
+            },
+
+            format(ms) {
+                const totalSec = Math.ceil(ms / 1000);
+                const m = Math.floor(totalSec / 60);
+                const s = totalSec % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            },
+
+            render() {
+                const wTxt = document.getElementById('clock-w-text');
+                const bTxt = document.getElementById('clock-b-text');
+                const wBox = document.getElementById('clock-w-box');
+                const bBox = document.getElementById('clock-b-box');
+                if (wTxt) wTxt.textContent = this.format(this.timeMs.w);
+                if (bTxt) bTxt.textContent = this.format(this.timeMs.b);
+                // Pulse amber under 15 seconds
+                wBox?.classList.toggle('animate-pulse', this.timeMs.w < 15000 && chess.turn() === 'w');
+                bBox?.classList.toggle('animate-pulse', this.timeMs.b < 15000 && chess.turn() === 'b');
+            }
+        };
+
+        // --- 2. DAILY PUZZLE & STREAK TRACKER ---
+        const DailyTrial = {
+            active: false,
+            getTodayKey() {
+                const d = new Date();
+                return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+            },
+            updateBadge() {
+                const streak = parseInt(localStorage.getItem('chess_wiz_daily_streak') || '0', 10);
+                const el = document.getElementById('daily-streak-badge');
+                if (el) el.textContent = `Streak: ${streak}`;
+            },
+            async start() {
+                const today = this.getTodayKey();
+                if (typeof showToast === 'function') showToast('Loading Daily Sanctuary Trial...');
+                // Deterministic offset from YYYYMMDD so every player gets the exact same puzzle today
+                const offset = (parseInt(today, 10) * 7919) % 3500000;
+                try {
+                    const res = await fetch(`https://datasets-server.huggingface.co/rows?dataset=Lichess%2Fchess-puzzles&config=default&split=train&offset=${offset}&length=5`);
+                    const data = await res.json();
+                    const row = data.rows?.[0]?.row;
+                    if (!row) throw new Error('No daily row');
+
+                    const temp = new Chess(row.FEN);
+                    const moves = row.Moves.trim().split(/\s+/);
+                    temp.move({ from: moves[0].slice(0, 2), to: moves[0].slice(2, 4), promotion: moves[0][4] || 'q' });
+                    const sol = moves.slice(1).map(m => ({ from: m.slice(0, 2), to: m.slice(2, 4), ...(m[4] ? { promotion: m[4] } : {}) }));
+
+                    const dailyPz = {
+                        title: `🔥 Daily Trial (${today}) • ${row.Rating} ELO`,
+                        lichessId: row.PuzzleId,
+                        objective: `${temp.turn() === 'w' ? 'White' : 'Black'} to Move — Daily Challenge`,
+                        fen: temp.fen(),
+                        solution: sol,
+                        description: `Themes: ${row.Themes}`
+                    };
+                    MASTER_PUZZLE_POOL.scholar.unshift(dailyPz);
+                    this.active = true;
+                    if (typeof setPuzzleDifficulty === 'function') setPuzzleDifficulty('scholar');
+                    if (typeof startPuzzleMode === 'function') startPuzzleMode(0);
+                } catch (e) {
+                    if (typeof showToast === 'function') showToast('Offline — loading built-in Daily Trial');
+                    this.active = true;
+                    if (typeof startPuzzleMode === 'function') startPuzzleMode(0);
+                }
+            },
+            markSolved() {
+                if (!this.active) return;
+                this.active = false;
+                const today = this.getTodayKey();
+                const lastSolved = localStorage.getItem('chess_wiz_daily_last');
+                if (lastSolved !== today) {
+                    const streak = parseInt(localStorage.getItem('chess_wiz_daily_streak') || '0', 10) + 1;
+                    localStorage.setItem('chess_wiz_daily_streak', String(streak));
+                    localStorage.setItem('chess_wiz_daily_last', today);
+                    if (typeof showToast === 'function') showToast(`🔥 Daily Trial Cleared! Streak: ${streak}`);
+                }
+                this.updateBadge();
+            }
+        };
+        DailyTrial.updateBadge();
+
+        // --- 3. PUZZLE RUSH / SURVIVAL MODE (3 MIN, 3 LIVES, ESCALATING) ---
+        const PuzzleRush = {
+            active: false,
+            score: 0,
+            lives: 3,
+            timeLeftSec: 180,
+            timerId: null,
+
+            start() {
+                this.active = true;
+                this.score = 0;
+                this.lives = 3;
+                this.timeLeftSec = 180;
+                SanctuaryClocks.stop();
+
+                const hud = document.getElementById('puzzle-rush-hud');
+                hud?.classList.remove('hidden'); hud?.classList.add('flex');
+                this.renderHud();
+                this.loadNextPuzzle();
+
+                clearInterval(this.timerId);
+                this.timerId = setInterval(() => {
+                    if (!this.active) return;
+                    this.timeLeftSec--;
+                    this.renderHud();
+                    if (this.timeLeftSec <= 0) this.finish('Time Up!');
+                }, 1000);
+            },
+
+            loadNextPuzzle() {
+                const tier = this.score < 5 ? 'apprentice' : (this.score < 12 ? 'scholar' : 'archmage');
+                const pool = MASTER_PUZZLE_POOL[tier] || [];
+                const idx = Math.floor(Math.random() * pool.length);
+                if (typeof puzzleDifficulty !== 'undefined') puzzleDifficulty = tier;
+                if (typeof startPuzzleMode === 'function') startPuzzleMode(idx);
+            },
+
+            onPuzzleSolved() {
+                if (!this.active) return;
+                this.score++;
+                this.renderHud();
+                setTimeout(() => this.loadNextPuzzle(), 650);
+            },
+
+            onWrongMove() {
+                if (!this.active) return;
+                this.lives--;
+                this.renderHud();
+                if (this.lives <= 0) this.finish('Out of Lives!');
+            },
+
+            renderHud() {
+                const m = Math.floor(this.timeLeftSec / 60), s = this.timeLeftSec % 60;
+                const tEl = document.getElementById('rush-timer-text');
+                const sEl = document.getElementById('rush-score-text');
+                const lEl = document.getElementById('rush-lives-text');
+                if (tEl) tEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                if (sEl) sEl.textContent = String(this.score);
+                if (lEl) lEl.textContent = '❤️'.repeat(Math.max(0, this.lives)) + '🖤'.repeat(Math.max(0, 3 - this.lives));
+            },
+
+            finish(reason) {
+                const finalScore = this.score;
+                this.stop();
+                const best = Math.max(finalScore, parseInt(localStorage.getItem('chess_wiz_rush_best') || '0', 10));
+                localStorage.setItem('chess_wiz_rush_best', String(best));
+                if (typeof showToast === 'function') showToast(`⚡ Puzzle Rush Over (${reason})! Score: ${finalScore} • Best: ${best}`);
+            },
+
+            stop() {
+                this.active = false;
+                clearInterval(this.timerId);
+                document.getElementById('puzzle-rush-hud')?.classList.add('hidden');
+            }
+        };
+
+        // --- 4. LIVE CRYSTAL EVALUATION BAR ---
+        const EvalBar = {
+            update(scoreWhiteCp = null) {
+                const bar = document.getElementById('eval-bar-container');
+                const fill = document.getElementById('eval-bar-white-fill');
+                const label = document.getElementById('eval-bar-score');
+                if (!bar || !fill || !label) return;
+
+                bar.classList.remove('hidden');
+                // Use passed score or compute fast local board evaluation
+                const cp = (scoreWhiteCp !== null) ? scoreWhiteCp : (typeof evaluateBoard === 'function' ? evaluateBoard(chess) : 0);
+                const winPct = typeof centipawnsToWinPercent === 'function'
+                    ? centipawnsToWinPercent(cp)
+                    : 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+
+                fill.style.height = `${Math.max(4, Math.min(96, winPct)).toFixed(1)}%`;
+                if (Math.abs(cp) >= 80000) {
+                    label.textContent = cp > 0 ? '+M' : '-M';
+                } else {
+                    const pawns = (cp / 100).toFixed(1);
+                    label.textContent = cp > 0 ? `+${pawns}` : pawns;
+                }
+            }
+        };
+
+        // --- 5. PIECE-SPECIFIC VFX (LIGHTNING CHECK, CASTLE SHOCKWAVE, PROMOTION ASCENSION) ---
+        const CathedralVFX = {
+            spawnCheckLightning(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                const pts = [];
+                for (let i = 0; i <= 8; i++) {
+                    const y = (i / 8) * 9.5;
+                    const jitter = i === 0 ? 0 : (Math.random() - 0.5) * 0.6;
+                    pts.push(new THREE.Vector3(pos.x + jitter, y, pos.z + jitter));
+                }
+                const geo = new THREE.BufferGeometry().setFromPoints(pts);
+                const mat = new THREE.LineBasicMaterial({ color: 0xfde047, transparent: true, opacity: 1 });
+                const bolt = new THREE.Line(geo, mat);
+                scene.add(bolt);
+
+                const flash = new THREE.PointLight(0xfef08a, 6, 12);
+                flash.position.set(pos.x, 2.5, pos.z);
+                scene.add(flash);
+
+                let frame = 0;
+                const anim = () => {
+                    frame++;
+                    mat.opacity = Math.max(0, 1 - frame / 18);
+                    flash.intensity = Math.max(0, 6 - frame * 0.35);
+                    if (frame < 18) requestAnimationFrame(anim);
+                    else { scene.remove(bolt); scene.remove(flash); geo.dispose(); mat.dispose(); }
+                };
+                anim();
+            },
+
+            spawnCastleShockwave(kingDestSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingDestSquare);
+                const geo = new THREE.RingGeometry(0.2, 0.42, 32);
+                const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+                const ring = new THREE.Mesh(geo, mat);
+                ring.rotation.x = -Math.PI / 2;
+                ring.position.set(pos.x, 0.08, pos.z);
+                scene.add(ring);
+
+                let scale = 1;
+                const anim = () => {
+                    scale += 0.14;
+                    ring.scale.set(scale, scale, 1);
+                    mat.opacity -= 0.04;
+                    if (mat.opacity > 0) requestAnimationFrame(anim);
+                    else { scene.remove(ring); geo.dispose(); mat.dispose(); }
+                };
+                anim();
+            },
+
+            spawnPromotionAscension(destSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(destSquare);
+                const grp = new THREE.Group();
+                const particles = [];
+                const geo = new THREE.OctahedronGeometry(0.08, 0);
+                const mat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 1 });
+                for (let i = 0; i < 18; i++) {
+                    const m = new THREE.Mesh(geo, mat);
+                    const angle = (i / 18) * Math.PI * 2;
+                    m.position.set(pos.x + Math.cos(angle) * 0.45, 0.2, pos.z + Math.sin(angle) * 0.45);
+                    m.userData = { speed: 0.06 + Math.random() * 0.06, angle };
+                    grp.add(m);
+                    particles.push(m);
+                }
+                scene.add(grp);
+                let frame = 0;
+                const anim = () => {
+                    frame++;
+                    particles.forEach(p => {
+                        p.position.y += p.userData.speed;
+                        p.rotation.y += 0.15;
+                    });
+                    mat.opacity = Math.max(0, 1 - frame / 35);
+                    if (frame < 35) requestAnimationFrame(anim);
+                    else { scene.remove(grp); geo.dispose(); mat.dispose(); }
+                };
+                anim();
+            },
+
+            triggerForMove(moveResult) {
+                if (!moveResult) return;
+                if (moveResult.flags?.includes('k') || moveResult.flags?.includes('q')) {
+                    this.spawnCastleShockwave(moveResult.to);
+                }
+                if (moveResult.promotion) {
+                    this.spawnPromotionAscension(moveResult.to);
+                }
+                if (chess.in_check()) {
+                    // Locate checked King square
+                    const turn = chess.turn();
+                    const board = chess.board();
+                    for (let r = 0; r < 8; r++) {
+                        for (let c = 0; c < 8; c++) {
+                            const sq = board[r][c];
+                            if (sq && sq.type === 'k' && sq.color === turn) {
+                                this.spawnCheckLightning(String.fromCharCode(97 + c) + (8 - r));
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        // --- 6. CAPTURED PIECE GRAVEYARD ON THE 3D DAIS ---
+        const DaisGraveyard = {
+            group: null,
+            sync() {
+                if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
+                if (this.group) { scene.remove(this.group); this.group = null; }
+                this.group = new THREE.Group();
+
+                const hist = chess.history({ verbose: true });
+                const capW = []; // White pieces captured (line up on left dais edge)
+                const capB = []; // Black pieces captured (line up on right dais edge)
+                for (const m of hist) {
+                    if (m.captured) {
+                        if (m.color === 'b') capW.push(m.captured);
+                        else capB.push(m.captured);
+                    }
+                }
+
+                const placeRow = (list, sideColor, baseX) => {
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: sideColor === 'w' ? 0xe7e5e4 : 0x1e293b,
+                        roughness: 0.35,
+                        metalness: 0.25
+                    });
+                    const heights = { p: 0.35, n: 0.5, b: 0.55, r: 0.48, q: 0.68 };
+                    list.forEach((type, idx) => {
+                        const row = Math.floor(idx / 8);
+                        const col = idx % 8;
+                        const h = heights[type] || 0.4;
+                        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.17, h, 10), mat);
+                        mesh.position.set(baseX + (baseX < 0 ? -row * 0.45 : row * 0.45), h / 2 + 0.02, -2.6 + col * 0.72);
+                        mesh.castShadow = true;
+                        this.group.add(mesh);
+                    });
+                };
+
+                placeRow(capW, 'w', -5.2);
+                placeRow(capB, 'b', 5.2);
+                scene.add(this.group);
+            }
+        };
+
+        // --- 7. AMBIENT CATHEDRAL SOUNDSCAPE & REVIEW CHIMES (TONE.JS) ---
+        const CathedralAudio = {
+            playing: false,
+            drone: null,
+            reverb: null,
+            reviewSynth: null,
+
+            async toggleAmbient() {
+                if (typeof Tone === 'undefined') return;
+                await Tone.start();
+                const lbl = document.getElementById('ambient-status-label');
+                if (!this.playing) {
+                    if (!this.reverb) {
+                        this.reverb = new Tone.Reverb({ decay: 6.5, wet: 0.75 }).toDestination();
+                        this.drone = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: 'sine' },
+                            envelope: { attack: 2.5, decay: 1, sustain: 0.8, release: 3 }
+                        }).connect(this.reverb);
+                        this.drone.volume.value = -24;
+                    }
+                    this.drone.triggerAttack(['D2', 'A2', 'F3']);
+                    this.playing = true;
+                    if (lbl) lbl.textContent = 'Ambience: On';
+                } else {
+                    this.drone?.releaseAll();
+                    this.playing = false;
+                    if (lbl) lbl.textContent = 'Ambience: Off';
+                }
+            },
+
+            playReviewStepChime(isForward = true) {
+                if (typeof Tone === 'undefined') return;
+                if (!this.reviewSynth) {
+                    this.reviewSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0, release: 0.2 }
+                    }).toDestination();
+                    this.reviewSynth.volume.value = -14;
+                }
+                this.reviewSynth.triggerAttackRelease(isForward ? 'E5' : 'C5', '16n');
+            }
+        };
+
+        // --- 8. OPENING EXPLORER NAME TAG (40+ CLASSIC OPENINGS) ---
+        const OpeningExplorer = {
+            book: {
+                'e4 e5 Nf3 Nc6 Bb5': 'Ruy Lopez (Spanish Game)',
+                'e4 e5 Nf3 Nc6 Bc4 Bc5': 'Giuoco Piano',
+                'e4 e5 Nf3 Nc6 Bc4 Nf6': 'Two Knights Defense',
+                'e4 e5 Nf3 Nc6 Bc4': 'Italian Game',
+                'e4 e5 Nf3 Nc6 d4': 'Scotch Game',
+                'e4 e5 Nf3 Nf6': "Petrov's Defense",
+                'e4 e5 Nf3 d6': 'Philidor Defense',
+                'e4 e5 f4': "King's Gambit",
+                'e4 e5 Nc3': 'Vienna Game',
+                'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6': 'Sicilian Najdorf',
+                'e4 c5 Nf3 Nc6': 'Sicilian Defense (Open)',
+                'e4 c5 c3': 'Sicilian Alapin',
+                'e4 c5': 'Sicilian Defense',
+                'e4 e6 d4 d5': 'French Defense',
+                'e4 e6': 'French Defense',
+                'e4 c6 d4 d5': 'Caro-Kann Defense',
+                'e4 c6': 'Caro-Kann Defense',
+                'e4 d5': 'Scandinavian Defense',
+                'e4 d6 d4 Nf6 Nc3 g6': 'Pirc Defense',
+                'e4 Nf6': "Alekhine's Defense",
+                'd4 d5 c4 dxc4': "Queen's Gambit Accepted",
+                'd4 d5 c4 e6': "Queen's Gambit Declined",
+                'd4 d5 c4 c6': 'Slav Defense',
+                'd4 d5 c4': "Queen's Gambit",
+                'd4 d5 Bf4': 'London System',
+                'd4 Nf6 c4 g6 Nc3 Bg7': "King's Indian Defense",
+                'd4 Nf6 c4 e6 Nc3 Bb4': 'Nimzo-Indian Defense',
+                'd4 Nf6 c4 e6 Nf3 b6': "Queen's Indian Defense",
+                'd4 Nf6 c4 c5': 'Benoni Defense',
+                'd4 f5': 'Dutch Defense',
+                'c4 e5': 'English Opening (Reversed Sicilian)',
+                'c4': 'English Opening',
+                'Nf3 d5': 'Réti Opening',
+                'f4': "Bird's Opening",
+                'b3': "Larsen's Opening"
+            },
+
+            update() {
+                const pill = document.getElementById('opening-name-pill');
+                const txt = document.getElementById('opening-name-text');
+                if (!pill || !txt) return;
+
+                const hist = chess.history();
+                if (!hist.length) { pill.classList.add('hidden'); return; }
+
+                let matched = null;
+                const joined = hist.slice(0, 12).join(' ');
+                for (const [seq, name] of Object.entries(this.book)) {
+                    if (joined.startsWith(seq) && (!matched || seq.length > matched.seqLen)) {
+                        matched = { name, seqLen: seq.length };
+                    }
+                }
+                if (matched) {
+                    txt.textContent = matched.name;
+                    pill.classList.remove('hidden');
+                    pill.classList.add('flex');
+                }
+            }
+        };
+
+        // --- 9. RIGHT-CLICK 3D MOVE ARROW DRAWING ---
+        const BoardArrows = {
+            group: null,
+            dragStartSq: null,
+
+            init() {
+                const canvas = renderer?.domElement;
+                if (!canvas) return;
+                canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (e.button === 0) { this.clear(); return; }
+                    if (e.button === 2) this.dragStartSq = this.raycastSquare(e);
+                });
+
+                canvas.addEventListener('pointerup', (e) => {
+                    if (e.button !== 2 || !this.dragStartSq) return;
+                    const endSq = this.raycastSquare(e);
+                    if (endSq && endSq !== this.dragStartSq) {
+                        this.drawArrow(this.dragStartSq, endSq);
+                    } else if (endSq) {
+                        this.highlightSquare(endSq);
+                    }
+                    this.dragStartSq = null;
+                });
+            },
+
+            raycastSquare(e) {
+                if (typeof raycaster === 'undefined' || typeof camera === 'undefined') return null;
+                const rect = renderer.domElement.getBoundingClientRect();
+                const mouse = new THREE.Vector2(
+                    ((e.clientX - rect.left) / rect.width) * 2 - 1,
+                    -((e.clientY - rect.top) / rect.height) * 2 + 1
+                );
+                raycaster.setFromCamera(mouse, camera);
+                const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+                const hit = new THREE.Vector3();
+                if (!raycaster.ray.intersectPlane(plane, hit)) return null;
+                const col = Math.floor(hit.x + 4);
+                const row = Math.floor(hit.z + 4);
+                if (col < 0 || col > 7 || row < 0 || row > 7) return null;
+                return String.fromCharCode(97 + col) + String(8 - row);
+            },
+
+            ensureGroup() {
+                if (!this.group) { this.group = new THREE.Group(); scene.add(this.group); }
+            },
+
+            drawArrow(fromSq, toSq) {
+                if (typeof squareToWorld !== 'function') return;
+                this.ensureGroup();
+                const s = squareToWorld(fromSq), e = squareToWorld(toSq);
+                const dir = new THREE.Vector3().subVectors(e, s);
+                const len = dir.length();
+                const unit = dir.clone().normalize();
+                const shaftEnd = s.clone().addScaledVector(unit, Math.max(0.2, len - 0.35));
+
+                const mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.78, depthTest: false });
+                const curve = new THREE.LineCurve3(new THREE.Vector3(s.x, 0.14, s.z), new THREE.Vector3(shaftEnd.x, 0.14, shaftEnd.z));
+                const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.08, 8, false), mat);
+                this.group.add(tube);
+
+                const head = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 12), mat);
+                head.position.set(e.x, 0.14, e.z);
+                head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(unit.x, 0, unit.z).normalize());
+                this.group.add(head);
+            },
+
+            highlightSquare(sq) {
+                if (typeof squareToWorld !== 'function') return;
+                this.ensureGroup();
+                const pos = squareToWorld(sq);
+                const mesh = new THREE.Mesh(
+                    new THREE.RingGeometry(0.32, 0.44, 24),
+                    new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthTest: false })
+                );
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.position.set(pos.x, 0.1, pos.z);
+                this.group.add(mesh);
+            },
+
+            clear() {
+                if (this.group) { scene.remove(this.group); this.group = null; }
+            }
+        };
+        setTimeout(() => BoardArrows.init(), 800);
+
+        // --- 10. PREMOVE QUEUE (FOR AI & TIMED MATCHES) ---
+        const PremoveQueue = {
+            queued: null,
+            visualGroup: null,
+
+            set(from, to) {
+                this.clear();
+                this.queued = { from, to };
+                if (typeof squareToWorld !== 'function') return;
+                this.visualGroup = new THREE.Group();
+                const mat = new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+                [from, to].forEach(sq => {
+                    const p = squareToWorld(sq);
+                    const tile = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), mat);
+                    tile.rotation.x = -Math.PI / 2;
+                    tile.position.set(p.x, 0.06, p.z);
+                    this.visualGroup.add(tile);
+                });
+                scene.add(this.visualGroup);
+                if (typeof showToast === 'function') showToast(`Premove queued: ${from.toUpperCase()} → ${to.toUpperCase()}`);
+            },
+
+            tryExecute() {
+                if (!this.queued || chess.turn() !== playerColor || chess.game_over()) return false;
+                const { from, to } = this.queued;
+                this.clear();
+                const legal = chess.moves({ verbose: true }).find(m => m.from === from && m.to === to);
+                if (legal && typeof executeMove === 'function') {
+                    executeMove({ from, to, promotion: 'q' });
+                    return true;
+                }
+                return false;
+            },
+
+            clear() {
+                this.queued = null;
+                if (this.visualGroup) { scene.remove(this.visualGroup); this.visualGroup = null; }
+            }
         };
       </script>
         
