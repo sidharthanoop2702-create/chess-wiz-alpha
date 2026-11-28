@@ -489,6 +489,79 @@
                         <span>Save Theme Changes</span>
                     </button>
                 </div>
+
+                <!-- 5. Capture Effects (Default: Classic Shatter) -->
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">5. Capture Effect (Default: Classic Shatter)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="fx-capture-shatter" onclick="window.applyCaptureFx('shatter', true)" class="menu-option-card active rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-amber-300">broken_image</span>
+                                <span class="truncate">Classic Shatter</span>
+                            </button>
+                            <button type="button" id="fx-capture-inferno" onclick="window.applyCaptureFx('inferno', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-orange-400">local_fire_department</span>
+                                <span class="truncate">Dragonfire Blast</span>
+                            </button>
+                            <button type="button" id="fx-capture-void" onclick="window.applyCaptureFx('void', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-purple-400">cyclone</span>
+                                <span class="truncate">Void Implosion</span>
+                            </button>
+                            <button type="button" id="fx-capture-frost" onclick="window.applyCaptureFx('frost', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-sky-300">ac_unit</span>
+                                <span class="truncate">Glacial Spikes</span>
+                            </button>
+                            <button type="button" id="fx-capture-smite" onclick="window.applyCaptureFx('smite', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2 col-span-2">
+                                <span class="material-symbols-rounded !text-base text-yellow-200">flare</span>
+                                <span class="truncate">Celestial Smite Beam</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 6. Check Effects -->
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">6. King Check Effect</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="fx-check-lightning" onclick="window.applyCheckFx('lightning', true)" class="menu-option-card active rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-yellow-300">bolt</span>
+                                <span class="truncate">Arcane Lightning</span>
+                            </button>
+                            <button type="button" id="fx-check-crimson" onclick="window.applyCheckFx('crimson', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-rose-400">crisis_alert</span>
+                                <span class="truncate">Crimson Pulse</span>
+                            </button>
+                            <button type="button" id="fx-check-runecage" onclick="window.applyCheckFx('runecage', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-purple-300">shield</span>
+                                <span class="truncate">Rune Cage</span>
+                            </button>
+                            <button type="button" id="fx-check-frostbite" onclick="window.applyCheckFx('frostbite', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-cyan-300">severe_cold</span>
+                                <span class="truncate">Frostbite Ring</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 7. Checkmate Finale Effects -->
+                    <div class="rounded-2xl bg-white/5 border border-white/10 p-2.5">
+                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-amber-200/80 mb-1.5">7. Checkmate Finale Effect</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="fx-mate-supernova" onclick="window.applyCheckmateFx('supernova', true)" class="menu-option-card active rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-amber-300">auto_awesome</span>
+                                <span class="truncate">Cathedral Supernova</span>
+                            </button>
+                            <button type="button" id="fx-mate-meteor" onclick="window.applyCheckmateFx('meteor', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-orange-400">whatshot</span>
+                                <span class="truncate">Dragon Meteor</span>
+                            </button>
+                            <button type="button" id="fx-mate-ascension" onclick="window.applyCheckmateFx('ascension', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-yellow-200">workspace_premium</span>
+                                <span class="truncate">Royal Ascension</span>
+                            </button>
+                            <button type="button" id="fx-mate-eclipse" onclick="window.applyCheckmateFx('eclipse', true)" class="menu-option-card rounded-xl p-2 text-xs font-semibold text-white flex items-center gap-2">
+                                <span class="material-symbols-rounded !text-base text-violet-400">dark_mode</span>
+                                <span class="truncate">Shadow Eclipse</span>
+                            </button>
+                        </div>
+                    </div>
             </div>
 
             <!-- 5. START MENU ANALYSE VIEW (Previous Cloud Game or File Explorer Import) -->
@@ -1395,6 +1468,10 @@
         let animSpeedMultiplier = 1.0, shatterShardCount = 34, idleBreathingEnabled = true;
 
         function spawnShatterEffect(worldPos, color) {
+            if (typeof currentSelectedCaptureFx !== 'undefined' && currentSelectedCaptureFx !== 'shatter' && typeof CathedralVFX !== 'undefined') {
+                CathedralVFX.playCapture(worldPos, color, currentSelectedCaptureFx);
+                return;
+            }
             if (shatterShardCount <= 0) return;
             const mat = color === 'w' ? whitePieceMaterial : blackPieceMaterial;
             const runeMat = color === 'w' ? whiteRuneMat : blackRuneMat;
@@ -2882,6 +2959,33 @@
         let currentSelectedBoardTheme = 'classic';
         let currentSelectedFrameTheme = 'bronze';
         let currentSelectedPieceTheme = 'classic';
+        let currentSelectedCaptureFx = 'shatter';     // Default: normal shatter
+        let currentSelectedCheckFx = 'lightning';     // Default: golden lightning
+        let currentSelectedCheckmateFx = 'supernova'; // Default: cathedral supernova
+
+        window.applyCaptureFx = function(k, playSnd = false) {
+            const valid = ['shatter', 'inferno', 'void', 'frost', 'smite'];
+            if (!valid.includes(k)) k = 'shatter';
+            currentSelectedCaptureFx = k;
+            valid.forEach(id => document.getElementById(`fx-capture-${id}`)?.classList.toggle('active', id === k));
+            if (playSnd) sound.playSelect();
+        };
+
+        window.applyCheckFx = function(k, playSnd = false) {
+            const valid = ['lightning', 'crimson', 'runecage', 'frostbite'];
+            if (!valid.includes(k)) k = 'lightning';
+            currentSelectedCheckFx = k;
+            valid.forEach(id => document.getElementById(`fx-check-${id}`)?.classList.toggle('active', id === k));
+            if (playSnd) sound.playSelect();
+        };
+
+        window.applyCheckmateFx = function(k, playSnd = false) {
+            const valid = ['supernova', 'meteor', 'ascension', 'eclipse'];
+            if (!valid.includes(k)) k = 'supernova';
+            currentSelectedCheckmateFx = k;
+            valid.forEach(id => document.getElementById(`fx-mate-${id}`)?.classList.toggle('active', id === k));
+            if (playSnd) sound.playSelect();
+        };
 
         function getUserThemeKey(prefType) {
             const activeUser = (window.currentAuthUser || localStorage.getItem('chess_wiz_auth_user') || 'guest').toLowerCase().trim();
@@ -3024,6 +3128,9 @@
             localStorage.setItem(getUserThemeKey('frame_theme'), currentSelectedFrameTheme);
             localStorage.setItem(getUserThemeKey('piece_theme'), currentSelectedPieceTheme);
             localStorage.setItem(getUserThemeKey('squares_visible'), String(areSquaresVisible));
+            localStorage.setItem(getUserThemeKey('capture_fx'), currentSelectedCaptureFx);
+            localStorage.setItem(getUserThemeKey('check_fx'), currentSelectedCheckFx);
+            localStorage.setItem(getUserThemeKey('checkmate_fx'), currentSelectedCheckmateFx);
 
             // Re-run loader to verify and apply saved state
             window.loadAccountThemePreferences();
@@ -3042,6 +3149,9 @@
             window.applyBoardFrameTheme(savedFrame, false);
             window.applyBoardSquareTheme(savedBoard, false);
             window.applyPieceTheme(savedPieces, false);
+            window.applyCaptureFx(localStorage.getItem(getUserThemeKey('capture_fx')) || 'shatter', false);
+            window.applyCheckFx(localStorage.getItem(getUserThemeKey('check_fx')) || 'lightning', false);
+            window.applyCheckmateFx(localStorage.getItem(getUserThemeKey('checkmate_fx')) || 'supernova', false);
 
             if (savedVis !== null) {
                 areSquaresVisible = (savedVis === 'true');
@@ -4510,8 +4620,177 @@
             }
         };
 
-        // --- 5. PIECE-SPECIFIC VFX (LIGHTNING CHECK, CASTLE SHOCKWAVE, PROMOTION ASCENSION) ---
+        // --- 5. CUSTOMIZABLE 3D VFX ENGINE (CAPTURE, CHECK, CASTLE, PROMOTION & CHECKMATE) ---
         const CathedralVFX = {
+            // --- CAPTURE EFFECTS ---
+            playCapture(worldPos, color, style = 'shatter') {
+                if (typeof scene === 'undefined') return;
+                if (style === 'inferno') this.spawnInfernoBlast(worldPos);
+                else if (style === 'void') this.spawnVoidImplosion(worldPos);
+                else if (style === 'frost') this.spawnGlacialSpikes(worldPos);
+                else if (style === 'smite') this.spawnCelestialSmite(worldPos);
+            },
+
+            spawnInfernoBlast(pos) {
+                const grp = new THREE.Group();
+                const coreGeo = new THREE.SphereGeometry(0.28, 16, 16);
+                const coreMat = new THREE.MeshBasicMaterial({ color: 0xff5500, transparent: true, opacity: 0.95 });
+                const core = new THREE.Mesh(coreGeo, coreMat);
+                core.position.set(pos.x, 0.5, pos.z);
+                grp.add(core);
+
+                const ringGeo = new THREE.RingGeometry(0.2, 0.45, 28);
+                ringGeo.rotateX(-Math.PI / 2);
+                const ringMat = new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.position.set(pos.x, 0.06, pos.z);
+                grp.add(ring);
+
+                const embers = [];
+                const embGeo = new THREE.OctahedronGeometry(0.08, 0);
+                for (let i = 0; i < 26; i++) {
+                    const m = new THREE.Mesh(embGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xfbbf24 : 0xef4444, transparent: true, opacity: 1 }));
+                    m.position.set(pos.x + (Math.random() - 0.5) * 0.4, 0.3, pos.z + (Math.random() - 0.5) * 0.4);
+                    const ang = Math.random() * Math.PI * 2, spd = 0.04 + Math.random() * 0.08;
+                    m.userData = { vx: Math.cos(ang) * spd, vy: 0.08 + Math.random() * 0.12, vz: Math.sin(ang) * spd };
+                    grp.add(m); embers.push(m);
+                }
+
+                const flash = new THREE.PointLight(0xff6600, 7, 10);
+                flash.position.set(pos.x, 1.5, pos.z);
+                scene.add(grp); scene.add(flash);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 36;
+                    core.scale.setScalar(1 + p * 3.8);
+                    coreMat.opacity = Math.max(0, 1 - p * 1.4);
+                    ring.scale.setScalar(1 + p * 4.5);
+                    ringMat.opacity = Math.max(0, 0.9 - p);
+                    flash.intensity = Math.max(0, 7 * (1 - p));
+                    embers.forEach(e => {
+                        e.position.x += e.userData.vx; e.position.y += e.userData.vy; e.position.z += e.userData.vz;
+                        e.userData.vy -= 0.004; e.rotation.x += 0.2; e.material.opacity = Math.max(0, 1 - p);
+                    });
+                    if (f < 36) requestAnimationFrame(anim);
+                    else { scene.remove(grp); scene.remove(flash); coreGeo.dispose(); coreMat.dispose(); ringGeo.dispose(); ringMat.dispose(); embGeo.dispose(); }
+                };
+                anim();
+            },
+
+            spawnVoidImplosion(pos) {
+                const grp = new THREE.Group();
+                const orbGeo = new THREE.SphereGeometry(0.42, 18, 18);
+                const orbMat = new THREE.MeshBasicMaterial({ color: 0x3b0764, transparent: true, opacity: 0.95 });
+                const orb = new THREE.Mesh(orbGeo, orbMat);
+                orb.position.set(pos.x, 0.75, pos.z);
+                grp.add(orb);
+
+                const swirl = [];
+                const sGeo = new THREE.TetrahedronGeometry(0.09, 0);
+                for (let i = 0; i < 24; i++) {
+                    const m = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xc084fc : 0x7e22ce, transparent: true, opacity: 1 }));
+                    const ang = (i / 24) * Math.PI * 2;
+                    m.userData = { ang, rad: 1.35 + Math.random() * 0.4, y: 0.2 + Math.random() * 1.2 };
+                    grp.add(m); swirl.push(m);
+                }
+                scene.add(grp);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 34;
+                    swirl.forEach(m => {
+                        m.userData.ang += 0.22;
+                        const r = m.userData.rad * Math.max(0, 1 - p * 1.15);
+                        m.position.set(pos.x + Math.cos(m.userData.ang) * r, m.userData.y * (1 - p * 0.3) + 0.2, pos.z + Math.sin(m.userData.ang) * r);
+                        m.rotation.y += 0.25;
+                        m.material.opacity = Math.max(0, 1 - p);
+                    });
+                    const orbScale = p < 0.65 ? (1 + p * 0.9) : Math.max(0.01, (1 - p) * 4.5);
+                    orb.scale.setScalar(orbScale);
+                    orbMat.opacity = Math.max(0, 1 - p);
+                    if (f < 34) requestAnimationFrame(anim);
+                    else { scene.remove(grp); orbGeo.dispose(); orbMat.dispose(); sGeo.dispose(); }
+                };
+                anim();
+            },
+
+            spawnGlacialSpikes(pos) {
+                const grp = new THREE.Group();
+                const spikes = [];
+                const spikeGeo = new THREE.ConeGeometry(0.14, 1.35, 5);
+                const spikeMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, emissive: 0x0284c7, emissiveIntensity: 0.7, roughness: 0.1, transparent: true, opacity: 0.92 });
+                for (let i = 0; i < 8; i++) {
+                    const ang = (i / 8) * Math.PI * 2;
+                    const s = new THREE.Mesh(spikeGeo, spikeMat);
+                    s.position.set(pos.x + Math.cos(ang) * 0.3, -0.4, pos.z + Math.sin(ang) * 0.3);
+                    s.rotation.z = -Math.cos(ang) * 0.35;
+                    s.rotation.x = Math.sin(ang) * 0.35;
+                    grp.add(s); spikes.push(s);
+                }
+                scene.add(grp);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 38;
+                    spikes.forEach(s => {
+                        if (p < 0.25) s.position.y = -0.4 + (p / 0.25) * 1.05;
+                        else s.position.y = 0.65 - ((p - 0.25) / 0.75) * 0.25;
+                    });
+                    spikeMat.opacity = p < 0.5 ? 0.92 : Math.max(0, 0.92 * (1 - (p - 0.5) * 2));
+                    if (f < 38) requestAnimationFrame(anim);
+                    else { scene.remove(grp); spikeGeo.dispose(); spikeMat.dispose(); }
+                };
+                anim();
+            },
+
+            spawnCelestialSmite(pos) {
+                const grp = new THREE.Group();
+                const beamGeo = new THREE.CylinderGeometry(0.32, 0.42, 14, 16, 1, true);
+                const beamMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.88, side: THREE.DoubleSide });
+                const beam = new THREE.Mesh(beamGeo, beamMat);
+                beam.position.set(pos.x, 7, pos.z);
+                grp.add(beam);
+
+                const haloGeo = new THREE.TorusGeometry(0.55, 0.05, 8, 28);
+                haloGeo.rotateX(Math.PI / 2);
+                const haloMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95 });
+                const halo = new THREE.Mesh(haloGeo, haloMat);
+                halo.position.set(pos.x, 0.15, pos.z);
+                grp.add(halo);
+
+                const flash = new THREE.PointLight(0xfef08a, 8, 12);
+                flash.position.set(pos.x, 2, pos.z);
+                scene.add(grp); scene.add(flash);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 30;
+                    beam.scale.set(1 - p * 0.7, 1, 1 - p * 0.7);
+                    beamMat.opacity = Math.max(0, 0.88 * (1 - p));
+                    halo.position.y += 0.12;
+                    halo.scale.setScalar(1 + p * 2.2);
+                    haloMat.opacity = Math.max(0, 1 - p);
+                    flash.intensity = Math.max(0, 8 * (1 - p));
+                    if (f < 30) requestAnimationFrame(anim);
+                    else { scene.remove(grp); scene.remove(flash); beamGeo.dispose(); beamMat.dispose(); haloGeo.dispose(); haloMat.dispose(); }
+                };
+                anim();
+            },
+
+            // --- CHECK EFFECTS ---
+            playCheck(kingSquare) {
+                const style = typeof currentSelectedCheckFx !== 'undefined' ? currentSelectedCheckFx : 'lightning';
+                if (style === 'crimson') this.spawnCrimsonPulse(kingSquare);
+                else if (style === 'runecage') this.spawnRuneCage(kingSquare);
+                else if (style === 'frostbite') this.spawnFrostbiteRing(kingSquare);
+                else this.spawnCheckLightning(kingSquare);
+            },
+
             spawnCheckLightning(kingSquare) {
                 if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
                 const pos = squareToWorld(kingSquare);
@@ -4533,14 +4812,205 @@
                 let frame = 0;
                 const anim = () => {
                     frame++;
-                    mat.opacity = Math.max(0, 1 - frame / 18);
-                    flash.intensity = Math.max(0, 6 - frame * 0.35);
-                    if (frame < 18) requestAnimationFrame(anim);
+                    mat.opacity = Math.max(0, 1 - frame / 20);
+                    flash.intensity = Math.max(0, 6 - frame * 0.3);
+                    if (frame < 20) requestAnimationFrame(anim);
                     else { scene.remove(bolt); scene.remove(flash); geo.dispose(); mat.dispose(); }
                 };
                 anim();
             },
 
+            spawnCrimsonPulse(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                const grp = new THREE.Group();
+                const rings = [];
+                const rGeo = new THREE.RingGeometry(0.35, 0.52, 32);
+                rGeo.rotateX(-Math.PI / 2);
+                for (let i = 0; i < 3; i++) {
+                    const m = new THREE.Mesh(rGeo, new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+                    m.position.set(pos.x, 0.08 + i * 0.45, pos.z);
+                    grp.add(m); rings.push(m);
+                }
+                const light = new THREE.PointLight(0xef4444, 7, 10);
+                light.position.set(pos.x, 2.2, pos.z);
+                scene.add(grp); scene.add(light);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 32;
+                    rings.forEach((r, idx) => {
+                        r.scale.setScalar(1 + p * (2.2 + idx * 0.5));
+                        r.material.opacity = Math.max(0, 0.9 * (1 - p));
+                    });
+                    light.intensity = Math.max(0, 7 * (1 - p));
+                    if (f < 32) requestAnimationFrame(anim);
+                    else { scene.remove(grp); scene.remove(light); rGeo.dispose(); }
+                };
+                anim();
+            },
+
+            spawnRuneCage(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                const grp = new THREE.Group();
+                grp.position.set(pos.x, 1.0, pos.z);
+                const tGeo = new THREE.TorusGeometry(0.62, 0.035, 8, 28);
+                const tMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.9 });
+                const r1 = new THREE.Mesh(tGeo, tMat), r2 = new THREE.Mesh(tGeo, tMat);
+                r2.rotation.x = Math.PI / 2;
+                grp.add(r1); grp.add(r2);
+                scene.add(grp);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 36;
+                    grp.rotation.y += 0.14; grp.rotation.z += 0.08;
+                    tMat.opacity = Math.max(0, 0.9 * (1 - p));
+                    if (f < 36) requestAnimationFrame(anim);
+                    else { scene.remove(grp); tGeo.dispose(); tMat.dispose(); }
+                };
+                anim();
+            },
+
+            spawnFrostbiteRing(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                const geo = new THREE.RingGeometry(0.28, 0.55, 6);
+                geo.rotateX(-Math.PI / 2);
+                const mat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+                const hex = new THREE.Mesh(geo, mat);
+                hex.position.set(pos.x, 0.1, pos.z);
+                scene.add(hex);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 30;
+                    hex.rotation.z += 0.12;
+                    hex.scale.setScalar(1 + p * 3.2);
+                    mat.opacity = Math.max(0, 0.95 * (1 - p));
+                    if (f < 30) requestAnimationFrame(anim);
+                    else { scene.remove(hex); geo.dispose(); mat.dispose(); }
+                };
+                anim();
+            },
+
+            // --- CHECKMATE FINALE EFFECTS ---
+            playCheckmate(kingSquare) {
+                const style = typeof currentSelectedCheckmateFx !== 'undefined' ? currentSelectedCheckmateFx : 'supernova';
+                if (style === 'meteor') this.spawnDragonMeteor(kingSquare);
+                else if (style === 'ascension') this.spawnRoyalAscension(kingSquare);
+                else if (style === 'eclipse') this.spawnShadowEclipse(kingSquare);
+                else this.spawnCathedralSupernova(kingSquare);
+            },
+
+            spawnCathedralSupernova(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                this.spawnCheckLightning(kingSquare);
+                setTimeout(() => this.spawnCheckLightning(kingSquare), 160);
+
+                const grp = new THREE.Group();
+                const stars = [];
+                const sGeo = new THREE.OctahedronGeometry(0.11, 0);
+                for (let i = 0; i < 42; i++) {
+                    const m = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ color: i % 2 ? 0xfbbf24 : 0xc084fc, transparent: true, opacity: 1 }));
+                    m.position.set(pos.x, 0.6, pos.z);
+                    const ang = Math.random() * Math.PI * 2, spd = 0.06 + Math.random() * 0.14;
+                    m.userData = { vx: Math.cos(ang) * spd, vy: 0.12 + Math.random() * 0.18, vz: Math.sin(ang) * spd };
+                    grp.add(m); stars.push(m);
+                }
+                const waveGeo = new THREE.RingGeometry(0.25, 0.6, 36);
+                waveGeo.rotateX(-Math.PI / 2);
+                const waveMat = new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+                const wave = new THREE.Mesh(waveGeo, waveMat);
+                wave.position.set(pos.x, 0.12, pos.z);
+                grp.add(wave);
+                scene.add(grp);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = f / 65;
+                    wave.scale.setScalar(1 + p * 9);
+                    waveMat.opacity = Math.max(0, 0.95 * (1 - p));
+                    stars.forEach(s => {
+                        s.position.x += s.userData.vx; s.position.y += s.userData.vy; s.position.z += s.userData.vz;
+                        s.userData.vy -= 0.0045; s.rotation.y += 0.2; s.material.opacity = Math.max(0, 1 - p);
+                    });
+                    if (f < 65) requestAnimationFrame(anim);
+                    else { scene.remove(grp); sGeo.dispose(); waveGeo.dispose(); waveMat.dispose(); }
+                };
+                anim();
+            },
+
+            spawnDragonMeteor(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                const mGeo = new THREE.DodecahedronGeometry(0.55, 1);
+                const mMat = new THREE.MeshBasicMaterial({ color: 0xff4500 });
+                const meteor = new THREE.Mesh(mGeo, mMat);
+                meteor.position.set(pos.x + 2.5, 12, pos.z - 2.5);
+                const light = new THREE.PointLight(0xff5500, 9, 16);
+                scene.add(meteor); scene.add(light);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const p = Math.min(1, f / 22);
+                    meteor.position.lerpVectors(new THREE.Vector3(pos.x + 2.5, 12, pos.z - 2.5), new THREE.Vector3(pos.x, 0.4, pos.z), p * p);
+                    meteor.rotation.x += 0.25; meteor.rotation.y += 0.2;
+                    light.position.copy(meteor.position);
+                    if (p < 1) requestAnimationFrame(anim);
+                    else {
+                        scene.remove(meteor); scene.remove(light); mGeo.dispose(); mMat.dispose();
+                        this.spawnInfernoBlast(pos);
+                        setTimeout(() => this.spawnInfernoBlast(pos), 140);
+                    }
+                };
+                anim();
+            },
+
+            spawnRoyalAscension(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                this.spawnCelestialSmite(pos);
+                this.spawnPromotionAscension(kingSquare);
+                setTimeout(() => this.spawnPromotionAscension(kingSquare), 220);
+            },
+
+            spawnShadowEclipse(kingSquare) {
+                if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                const pos = squareToWorld(kingSquare);
+                this.spawnVoidImplosion(pos);
+                const grp = new THREE.Group();
+                const pillars = [];
+                const pGeo = new THREE.CylinderGeometry(0.16, 0.16, 8, 12);
+                const pMat = new THREE.MeshBasicMaterial({ color: 0x7e22ce, transparent: true, opacity: 0.78 });
+                for (let i = 0; i < 6; i++) {
+                    const ang = (i / 6) * Math.PI * 2;
+                    const p = new THREE.Mesh(pGeo, pMat);
+                    p.position.set(pos.x + Math.cos(ang) * 1.4, 4, pos.z + Math.sin(ang) * 1.4);
+                    grp.add(p); pillars.push(p);
+                }
+                scene.add(grp);
+
+                let f = 0;
+                const anim = () => {
+                    f++;
+                    const prog = f / 55;
+                    grp.rotation.y += 0.08;
+                    pMat.opacity = Math.max(0, 0.78 * (1 - prog));
+                    if (f < 55) requestAnimationFrame(anim);
+                    else { scene.remove(grp); pGeo.dispose(); pMat.dispose(); }
+                };
+                anim();
+            },
+
+            // --- CASTLE & PROMOTION EFFECTS ---
             spawnCastleShockwave(kingDestSquare) {
                 if (typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
                 const pos = squareToWorld(kingDestSquare);
@@ -4592,6 +5062,19 @@
                 anim();
             },
 
+            findKingSquare(color) {
+                const board = chess.board();
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const sq = board[r][c];
+                        if (sq && sq.type === 'k' && sq.color === color) {
+                            return String.fromCharCode(97 + c) + (8 - r);
+                        }
+                    }
+                }
+                return 'e1';
+            },
+
             triggerForMove(moveResult) {
                 if (!moveResult) return;
                 if (moveResult.flags?.includes('k') || moveResult.flags?.includes('q')) {
@@ -4600,18 +5083,10 @@
                 if (moveResult.promotion) {
                     this.spawnPromotionAscension(moveResult.to);
                 }
-                if (chess.in_check()) {
-                    // Locate checked King square
-                    const turn = chess.turn();
-                    const board = chess.board();
-                    for (let r = 0; r < 8; r++) {
-                        for (let c = 0; c < 8; c++) {
-                            const sq = board[r][c];
-                            if (sq && sq.type === 'k' && sq.color === turn) {
-                                this.spawnCheckLightning(String.fromCharCode(97 + c) + (8 - r));
-                            }
-                        }
-                    }
+                if (chess.in_checkmate()) {
+                    this.playCheckmate(this.findKingSquare(chess.turn()));
+                } else if (chess.in_check()) {
+                    this.playCheck(this.findKingSquare(chess.turn()));
                 }
             }
         };
