@@ -663,10 +663,10 @@
          </div>
       </div>
 
-      <!-- LIVE CRYSTAL EVALUATION BAR (Right Edge — Hidden Until Match Starts) -->
-    <div id="eval-bar-container" class="fixed left-3 top-1/2 -translate-y-1/2 z-30 hidden flex-col items-center gap-1.5 pointer-events-none select-none">
+    <!-- LIVE CRYSTAL EVALUATION BAR (Right Edge — Hidden Until Match Starts) -->
+    <div id="eval-bar-container" class="fixed right-3 top-1/2 -translate-y-1/2 z-30 hidden flex-col items-center gap-1.5 pointer-events-none select-none">
         <span id="eval-bar-score" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-black/70 border border-white/15 text-amber-200 shadow">0.0</span>
-        <div class="w-4 h-96 max-h-[65vh] rounded-full bg-zinc-900 border border-amber-400/35 overflow-hidden shadow-lg relative flex flex-col justify-end">
+        <div id="eval-bar-track" class="w-4 h-96 max-h-[65vh] rounded-full bg-zinc-900 border border-amber-400/35 overflow-hidden shadow-lg relative flex flex-col justify-end">
             <div id="eval-bar-white-fill" class="w-full bg-gradient-to-t from-stone-200 via-amber-50 to-white transition-all duration-500 ease-out" style="height: 50%;"></div>
         </div>
     </div>
@@ -876,7 +876,7 @@
     </div>
 
     <!-- Bottom Navigation Dock (Hidden until Enter the Cathedral) -->
-    <nav id="bottom-dock-nav" aria-label="Game Controls" class="fixed bottom-5 left-1/2 z-10 w-[98%] max-w-fit hud-hidden">
+    <nav id="bottom-dock-nav" aria-label="Game Controls" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-10 w-max max-w-[96vw] hud-hidden">
         <div class="md3-surface rounded-full p-1.5 sm:p-2 flex items-center justify-center flex-wrap gap-1 sm:gap-1.5">
             <button id="btn-menu" class="md3-btn md3-btn-tonal"><span class="material-symbols-rounded">tune</span><span class="hidden sm:inline">Menu</span></button>
             <button id="btn-new-game" class="md3-btn md3-btn-primary"><span class="material-symbols-rounded">restart_alt</span><span class="hidden sm:inline">Restart</span></button>
@@ -4118,6 +4118,7 @@
             boardSideAzimuth = boardSideAzimuth === 0 ? Math.PI : 0;
             document.getElementById('flip-label').textContent = `Side: ${boardSideAzimuth === 0 ? 'White' : 'Black'}`;
             applyCameraPreset(currentPresetIdx);
+            EvalBar.update();
         };
         document.getElementById('btn-undo').onclick = () => {
             if (isAnimating || !chess.history().length || undosRemaining <= 0) return;
@@ -4602,9 +4603,10 @@
         const EvalBar = {
             update(scoreWhiteCp = null) {
                 const bar = document.getElementById('eval-bar-container');
+                const track = document.getElementById('eval-bar-track');
                 const fill = document.getElementById('eval-bar-white-fill');
                 const label = document.getElementById('eval-bar-score');
-                if (!bar || !fill || !label) return;
+                if (!bar || !track || !fill || !label) return;
 
                 if (typeof isStartMenuOpen !== 'undefined' && isStartMenuOpen) {
                     bar.classList.add('hidden');
@@ -4614,6 +4616,12 @@
 
                 bar.classList.remove('hidden');
                 bar.classList.add('flex');
+
+                // Flip orientation when viewing from Black's side (boardSideAzimuth !== 0)
+                const isFlippedToBlack = typeof boardSideAzimuth !== 'undefined' && Math.abs(boardSideAzimuth) > 0.1;
+                track.classList.toggle('justify-start', isFlippedToBlack);
+                track.classList.toggle('justify-end', !isFlippedToBlack);
+
                 const cp = (scoreWhiteCp !== null) ? scoreWhiteCp : (typeof evaluateBoard === 'function' ? evaluateBoard(chess) : 0);
                 const winPct = typeof centipawnsToWinPercent === 'function'
                     ? centipawnsToWinPercent(cp)
