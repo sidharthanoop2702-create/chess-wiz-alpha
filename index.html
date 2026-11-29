@@ -3762,6 +3762,13 @@
             document.getElementById('bottom-dock-nav').classList.remove('hud-visible');
             document.getElementById('bottom-dock-nav').classList.add('hud-hidden');
             document.getElementById('puzzle-banner').classList.add('hidden');
+            document.getElementById('sanctuary-match-bar')?.classList.add('hidden');
+            document.getElementById('clock-w-box')?.classList.add('hidden');
+            document.getElementById('clock-w-box')?.classList.remove('flex');
+            document.getElementById('clock-b-box')?.classList.add('hidden');
+            document.getElementById('clock-b-box')?.classList.remove('flex');
+            document.getElementById('opening-name-pill')?.classList.add('hidden');
+            document.getElementById('opening-name-pill')?.classList.remove('flex');
             document.getElementById('eval-bar-container')?.classList.add('hidden');
             document.getElementById('eval-bar-container')?.classList.remove('flex');
 
@@ -3784,6 +3791,7 @@
             document.getElementById('top-hud-bar').classList.remove('hud-top-hidden');
             document.getElementById('top-hud-bar').classList.add('hud-visible');
             document.getElementById('bottom-dock-nav').classList.remove('hud-hidden');
+            document.getElementById('sanctuary-match-bar')?.classList.remove('hidden');
             EvalBar.update();
 
             boardSideAzimuth = (gameMode === 'ai' && playerColor === 'b') ? Math.PI : 0;
@@ -4030,10 +4038,16 @@
 
         window.quitCurrentGameToStartMenu = function() {
             closeInGameQuickMenu();
-            // Save current match state before returning to the main Start Menu
+            // Save current match state to Cathedral Cloud before quitting
             window.syncGameToCloud(true, chess.game_over());
+
+            // Stop clocks & active modes so the player must use "Continue Game" to resume
+            if (typeof SanctuaryClocks !== 'undefined') SanctuaryClocks.stop();
+            if (typeof PuzzleRush !== 'undefined') PuzzleRush.stop();
+            hasStartedMatchOnce = false;
+
             openStartMenu();
-            showToast('Match exited — Returned to Start Menu');
+            showToast('Match exited — Click Continue Game to resume anytime');
         };
 
         // --- 3D KING EMOJI REACTIONS & AI MOVE COMMENTARY ---
