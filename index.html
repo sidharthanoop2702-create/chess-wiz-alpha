@@ -228,6 +228,28 @@
                     </div>
                 </div>
 
+                <!-- TIME CONTROLS, DAILY TRIAL & PUZZLE RUSH STRIP -->
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-200/80">4. Time Control</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="SanctuaryClocks.setPreset('unlimited')" data-tc="unlimited" class="tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/30 border border-amber-400/50 text-amber-100">Unlimited</button>
+                            <button type="button" onclick="SanctuaryClocks.setPreset('3+2')" data-tc="3+2" class="tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/15 text-white/75 hover:bg-white/15">3+2 Blitz</button>
+                            <button type="button" onclick="SanctuaryClocks.setPreset('10+0')" data-tc="10+0" class="tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/15 text-white/75 hover:bg-white/15">10+0 Rapid</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="DailyTrial.start()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <span>🔥 Daily Trial</span>
+                            <span id="daily-streak-badge" class="px-1.5 py-0.5 rounded-full bg-black/40 text-[10px]">Streak: 0</span>
+                        </button>
+                        <button type="button" onclick="PuzzleRush.start()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <span class="material-symbols-rounded !text-sm">bolt</span>
+                            <span>Puzzle Rush (3m)</span>
+                        </button>
+                    </div>
+                </div>
+
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
                     <div class="flex items-center gap-2 text-xs text-white/75">
                         <span id="menu-sound-icon" class="material-symbols-rounded text-purple-300">volume_up</span>
@@ -719,12 +741,14 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-stone-100 inline-block"></span>
                 <span class="text-white/60">Captures:</span>
                 <span id="captured-by-white" class="font-semibold text-amber-200">0</span>
+                <span id="mat-adv-w" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold">+0</span>
             </div>
             <div class="h-3.5 w-[1px] bg-white/15"></div>
             <div class="flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-purple-950 border border-purple-400/50 inline-block"></span>
                 <span class="text-white/60">Captures:</span>
                 <span id="captured-by-black" class="font-semibold text-purple-300">0</span>
+                <span id="mat-adv-b" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold">+0</span>
             </div>
         </div>
     </header>
@@ -2872,6 +2896,18 @@
             syncHintButtonUI(); updateUIStatus(); populateStartMenuPuzzles();
             showToast(`${pz.tier} Trial #${pz.id} • 3 Hints & 3 Undos Ready`);
         }
+
+        window.startPuzzleMode = function(idx = 0) {
+            gameMode = 'puzzles';
+            currentPuzzleIndex = idx;
+            if (isStartMenuOpen) {
+                closeStartMenu(false);
+            } else {
+                loadPuzzleByIndex(idx);
+            }
+            EvalBar.update();
+        };
+
         window.prevPuzzle = () => { sound.playSelect(); loadPuzzleByIndex(currentPuzzleIndex - 1); };
         window.nextPuzzle = () => { sound.playSelect(); loadPuzzleByIndex(currentPuzzleIndex + 1); };
         window.retryCurrentPuzzle = () => { sound.playSelect(); loadPuzzleByIndex(currentPuzzleIndex); };
@@ -3931,10 +3967,44 @@
         }
 
         function updateCapturedCounts() {
-            let w = 0, b = 0;
-            chess.history({ verbose: true }).forEach(m => { if (m.captured) m.color === 'w' ? w++ : b++; });
-            document.getElementById('captured-by-white').textContent = w;
-            document.getElementById('captured-by-black').textContent = b;
+            let wCapCount = 0, bCapCount = 0;
+            chess.history({ verbose: true }).forEach(m => {
+                if (m.captured) m.color === 'w' ? wCapCount++ : bCapCount++;
+            });
+            document.getElementById('captured-by-white').textContent = wCapCount;
+            document.getElementById('captured-by-black').textContent = bCapCount;
+
+            // Calculate live material points on the board (P=1, N=3, B=3, R=5, Q=9)
+            const pts = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+            let wMat = 0, bMat = 0;
+            const board = chess.board();
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const sq = board[r][c];
+                    if (sq) {
+                        if (sq.color === 'w') wMat += pts[sq.type] || 0;
+                        else bMat += pts[sq.type] || 0;
+                    }
+                }
+            }
+
+            const diff = wMat - bMat;
+            const advW = document.getElementById('mat-adv-w');
+            const advB = document.getElementById('mat-adv-b');
+            if (advW && advB) {
+                if (diff > 0) {
+                    advW.textContent = `+${diff}`;
+                    advW.classList.remove('hidden');
+                    advB.classList.add('hidden');
+                } else if (diff < 0) {
+                    advB.textContent = `+${Math.abs(diff)}`;
+                    advB.classList.remove('hidden');
+                    advW.classList.add('hidden');
+                } else {
+                    advW.classList.add('hidden');
+                    advB.classList.add('hidden');
+                }
+            }
         }
 
         // Open the compact floating window when clicking the Menu button during a match
@@ -4608,7 +4678,7 @@
                 const label = document.getElementById('eval-bar-score');
                 if (!bar || !track || !fill || !label) return;
 
-                if (typeof isStartMenuOpen !== 'undefined' && isStartMenuOpen) {
+                if ((typeof isStartMenuOpen !== 'undefined' && isStartMenuOpen) || (typeof gameMode !== 'undefined' && gameMode === 'puzzles')) {
                     bar.classList.add('hidden');
                     bar.classList.remove('flex');
                     return;
@@ -5114,11 +5184,11 @@
             sync() {
                 if (typeof scene === 'undefined' || typeof THREE === 'undefined') return;
                 if (this.group) { scene.remove(this.group); this.group = null; }
-                this.group = new THREE.Group();
+                if (typeof gameMode !== 'undefined' && gameMode === 'puzzles') return;
 
+                this.group = new THREE.Group();
                 const hist = chess.history({ verbose: true });
-                const capW = []; // White pieces captured (line up on left dais edge)
-                const capB = []; // Black pieces captured (line up on right dais edge)
+                const capW = [], capB = [];
                 for (const m of hist) {
                     if (m.captured) {
                         if (m.color === 'b') capW.push(m.captured);
@@ -5126,26 +5196,33 @@
                     }
                 }
 
+                // Sort captured pieces from highest value to lowest (Queen -> Rook -> Bishop -> Knight -> Pawn)
+                const order = { q: 1, r: 2, b: 3, n: 4, p: 5 };
+                capW.sort((a, b) => (order[a] || 9) - (order[b] || 9));
+                capB.sort((a, b) => (order[a] || 9) - (order[b] || 9));
+
                 const placeRow = (list, sideColor, baseX) => {
-                    const mat = new THREE.MeshStandardMaterial({
-                        color: sideColor === 'w' ? 0xe7e5e4 : 0x1e293b,
-                        roughness: 0.35,
-                        metalness: 0.25
-                    });
-                    const heights = { p: 0.35, n: 0.5, b: 0.55, r: 0.48, q: 0.68 };
                     list.forEach((type, idx) => {
                         const row = Math.floor(idx / 8);
                         const col = idx % 8;
-                        const h = heights[type] || 0.4;
-                        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.17, h, 10), mat);
-                        mesh.position.set(baseX + (baseX < 0 ? -row * 0.45 : row * 0.45), h / 2 + 0.02, -2.6 + col * 0.72);
-                        mesh.castShadow = true;
-                        this.group.add(mesh);
+                        const miniPiece = typeof createPieceMesh === 'function'
+                            ? createPieceMesh(type, sideColor)
+                            : new THREE.Mesh(
+                                new THREE.CylinderGeometry(0.11, 0.17, 0.45, 10),
+                                new THREE.MeshStandardMaterial({ color: sideColor === 'w' ? 0xe7e5e4 : 0x1e293b })
+                            );
+                        miniPiece.scale.setScalar(0.42);
+                        miniPiece.position.set(
+                            baseX + (baseX < 0 ? -row * 0.48 : row * 0.48),
+                            -0.1,
+                            -2.5 + col * 0.72
+                        );
+                        this.group.add(miniPiece);
                     });
                 };
 
-                placeRow(capW, 'w', -5.2);
-                placeRow(capB, 'b', 5.2);
+                placeRow(capW, 'w', -6.35);
+                placeRow(capB, 'b', 6.35);
                 scene.add(this.group);
             }
         };
