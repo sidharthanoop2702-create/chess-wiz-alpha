@@ -8,7 +8,7 @@
     <!-- Arcane Security Shield: Content Security Policy & Anti-Clickjacking -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; worker-src 'self' blob: data: https:; img-src 'self' https: data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://datasets-server.huggingface.co https://formsubmit.co;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; worker-src 'self' blob: data: https:; img-src 'self' https: data: blob:; object-src 'none'; base-uri 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://datasets-server.huggingface.co https://formsubmit.co;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Chess Wiz — The Arcane Sanctuary</title>
     <script>
@@ -80,7 +80,7 @@
 
     <!-- LARGER SPACIOUS START MENU (Large CHESS WIZ Title at Top, Buttons Below) -->
     <div id="start-menu-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md transition-opacity duration-300 overflow-y-auto pointer-events-auto">
-        <div class="md3-surface rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl border border-purple-300/30 max-h-[94vh] overflow-y-auto flex flex-col justify-between my-auto pointer-events-auto">
+        <div class="md3-surface rounded-3xl p-6 sm:p-8 max-w-3xl w-full shadow-2xl border border-purple-300/30 max-h-[94vh] overflow-y-auto flex flex-col justify-between my-auto pointer-events-auto">
             
             <!-- Large Prominent Title Header at the Very Top -->
             <!-- Top Header Row: Custom Logo, Title & Sign In Account Pill -->
@@ -1136,11 +1136,17 @@
             </div>
 
             <!-- Account Vault Management -->
-            <div class="bg-black/40 p-3 rounded-2xl border border-white/5 mb-2">
+            <div class="bg-black/40 p-3 rounded-2xl border border-white/5 mb-3">
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-purple-200/70 mb-2">Local Accounts Vault</label>
                 <div id="dev-accounts-list" class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
                     <!-- Populated by JavaScript -->
                 </div>
+            </div>
+
+            <!-- Live Arcane Security Shield Telemetry -->
+            <div class="bg-black/40 p-3 rounded-2xl border border-emerald-400/20 mb-2">
+                <label class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-300/85 mb-1.5">Arcane Security Shield Posture</label>
+                <div id="dev-security-status" class="text-[11px] text-white/80 space-y-1 font-mono"></div>
             </div>
 
             <div class="mt-4 pt-3 border-t border-white/10">
@@ -1947,13 +1953,14 @@
                     sound.playSelect();
                     showToast(`Selected: ${pz.title}. Click 'Enter the Cathedral' to begin!`);
                 };
+                const esc = (s) => (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.escapeHTML) ? ArcaneSecurity.escapeHTML(String(s || '')) : String(s || '');
                 btn.innerHTML = `
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-emerald-300 uppercase">${pz.tier} #${pz.id}</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase">${esc(pz.tier)} #${esc(pz.id)}</span>
                         ${isSolved ? '<span class="text-[10px] text-amber-300 font-bold">★ Solved</span>' : ''}
                     </div>
-                    <div class="text-xs font-semibold text-white truncate mt-0.5">${pz.title}</div>
-                    <div class="text-[10px] text-white/60 truncate mt-0.5">${pz.objective.replace(/^(White|Black) to Move — /, '')}</div>
+                    <div class="text-xs font-semibold text-white truncate mt-0.5">${esc(pz.title)}</div>
+                    <div class="text-[10px] text-white/60 truncate mt-0.5">${esc(String(pz.objective || '').replace(/^(White|Black) to Move — /, ''))}</div>
                 `;
                 grid.appendChild(btn);
             });
@@ -3688,6 +3695,12 @@
         window.handleImportContinueGame = function(event) {
             const file = event.target.files?.[0];
             if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                sound.playCheck();
+                showToast('🛡️ Security Alert: Save file exceeds 2 MB limit!');
+                event.target.value = '';
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = async (ev) => {
@@ -3696,7 +3709,8 @@
                     if (file.name.toLowerCase().endsWith('.pgn')) {
                         if (!chess.load_pgn(content)) throw new Error('Invalid PGN');
                     } else {
-                        const data = JSON.parse(content);
+                        const data = ArcaneSecurity.safeJsonParse(content);
+                        if (!data) throw new Error('Invalid JSON');
                         const moveCount = Array.isArray(data.historyVerbose) ? data.historyVerbose.length : 0;
                 if (moveCount === 0 && (!data.pgn || !data.pgn.trim())) {
                     sound.playCheck();
@@ -3825,6 +3839,12 @@
         window.handleImportGameForAnalysis = function(event) {
             const file = event.target.files?.[0];
             if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                sound.playCheck();
+                showToast('🛡️ Security Alert: Import file exceeds 2 MB limit!');
+                event.target.value = '';
+                return;
+            }
 
             const reader = new FileReader();
             reader.onload = async (ev) => {
@@ -3837,7 +3857,8 @@
                         if (!temp.load_pgn(content)) throw new Error('Invalid PGN');
                         hist = temp.history({ verbose: true });
                     } else {
-                        const data = JSON.parse(content);
+                        const data = ArcaneSecurity.safeJsonParse(content);
+                        if (!data) throw new Error('Invalid JSON');
                         
                         // Verify the cryptographic seal on imported JSON saves
                         if (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.verifySavePayload) {
@@ -4047,10 +4068,10 @@
 
             try {
                 if (isOver && movesVerbose.length > 0) {
-                    localStorage.setItem(CLOUD_PREV_GAME_KEY, jsonStr);
-                    localStorage.removeItem(CLOUD_ACTIVE_KEY);
+                    ArcaneSecurity.trustedStorageSet(CLOUD_PREV_GAME_KEY, jsonStr);
+                    ArcaneSecurity.trustedStorageRemove(CLOUD_ACTIVE_KEY);
                 } else {
-                    localStorage.setItem(CLOUD_ACTIVE_KEY, jsonStr);
+                    ArcaneSecurity.trustedStorageSet(CLOUD_ACTIVE_KEY, jsonStr);
                 }
             } catch (e) {}
 
@@ -4083,10 +4104,17 @@
         window.triggerLoadGameplayFile = () => document.getElementById('load-gameplay-input').click();
         window.handleLoadGameplayFile = e => {
             const f = e.target.files?.[0]; if (!f) return;
+            if (f.size > 2 * 1024 * 1024) {
+                sound.playCheck();
+                showToast('🛡️ Security Alert: Save file exceeds 2 MB limit!');
+                e.target.value = '';
+                return;
+            }
             const r = new FileReader();
             r.onload = async ev => {
                 try {
-                    const d = JSON.parse(ev.target.result);
+                    const d = ArcaneSecurity.safeJsonParse(ev.target.result);
+                    if (!d) throw new Error('Invalid JSON');
                     if (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.verifySavePayload) {
                         const isValid = await ArcaneSecurity.verifySavePayload(d);
                         if (!isValid) {
@@ -4530,11 +4558,39 @@
             if (!ArcaneSecurity.isDevUnlocked()) return;
             document.getElementById('dev-elo-input').value = playerAiElo;
             renderAdminAccountsList();
+            renderDevSecurityStatus();
             
             const modal = document.getElementById('dev-dashboard-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         };
+
+        function renderDevSecurityStatus() {
+            const box = document.getElementById('dev-security-status');
+            if (!box || typeof ArcaneSecurity === 'undefined' || !ArcaneSecurity.getSecurityStatus) return;
+            const st = ArcaneSecurity.getSecurityStatus();
+            box.replaceChildren();
+            const rows = [
+                ['Firewall Keys', `${st.protectedKeysCount} locked`],
+                ['Password KDF', st.passwordKdf],
+                ['ELO Integrity', st.eloHmacReady ? 'HMAC-SHA256 + Checksum' : 'Checksum (Sync)'],
+                ['DOM Sentinel', st.domSentinelActive ? 'Active' : 'Inactive'],
+                ['Frame Guard', st.frameIsolated ? 'Top Window (Safe)' : 'Framed (Restricted)'],
+                ['Blocked Events', String(st.blockedEvents)]
+            ];
+            rows.forEach(([k, v]) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2';
+                const label = document.createElement('span');
+                label.className = 'text-white/55';
+                label.textContent = k;
+                const val = document.createElement('span');
+                val.className = 'text-emerald-300 font-semibold';
+                val.textContent = v;
+                row.append(label, val);
+                box.appendChild(row);
+            });
+        }
 
         window.closeDevDashboard = function() {
             const modal = document.getElementById('dev-dashboard-modal');
@@ -4578,23 +4634,33 @@
             const list = document.getElementById('dev-accounts-list');
             const accountsVault = JSON.parse(localStorage.getItem('chess_wiz_accounts_db') || '{}');
             const emails = Object.keys(accountsVault);
+            list.replaceChildren();
             
             if (emails.length === 0) {
-                list.innerHTML = '<div class="text-xs text-white/50 py-2 text-center">No accounts in local vault.</div>';
+                const empty = document.createElement('div');
+                empty.className = 'text-xs text-white/50 py-2 text-center';
+                empty.textContent = 'No accounts in local vault.';
+                list.appendChild(empty);
                 return;
             }
             
-            let html = '';
             emails.forEach(email => {
-                html += `
-                <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
-                    <span class="text-[11px] text-white font-mono truncate mr-2">${email}</span>
-                    <button type="button" onclick="adminDeleteAccount('${email}')" class="shrink-0 w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center hover:bg-rose-500/40 transition-colors">
-                        <span class="material-symbols-rounded !text-[14px]">delete</span>
-                    </button>
-                </div>`;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10';
+                const span = document.createElement('span');
+                span.className = 'text-[11px] text-white font-mono truncate mr-2';
+                span.textContent = email;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'shrink-0 w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center hover:bg-rose-500/40 transition-colors';
+                btn.addEventListener('click', () => window.adminDeleteAccount(email));
+                const icon = document.createElement('span');
+                icon.className = 'material-symbols-rounded !text-[14px]';
+                icon.textContent = 'delete';
+                btn.appendChild(icon);
+                row.append(span, btn);
+                list.appendChild(row);
             });
-            list.innerHTML = html;
         }
 
         window.onload = () => {
@@ -4721,13 +4787,16 @@
                     temp.move({ from: moves[0].slice(0, 2), to: moves[0].slice(2, 4), promotion: moves[0][4] || 'q' });
                     const sol = moves.slice(1).map(m => ({ from: m.slice(0, 2), to: m.slice(2, 4), ...(m[4] ? { promotion: m[4] } : {}) }));
 
+                    const safeRating = parseInt(row.Rating, 10) || 1200;
+                    const safePuzzleId = ArcaneSecurity.sanitize(String(row.PuzzleId || 'daily'), 32);
+                    const safeThemes = ArcaneSecurity.sanitize(String(row.Themes || ''), 120);
                     const dailyPz = {
-                        title: `🔥 Daily Trial (${today}) • ${row.Rating} ELO`,
-                        lichessId: row.PuzzleId,
+                        title: `🔥 Daily Trial (${today}) • ${safeRating} ELO`,
+                        lichessId: safePuzzleId,
                         objective: `${temp.turn() === 'w' ? 'White' : 'Black'} to Move — Daily Challenge`,
                         fen: temp.fen(),
                         solution: sol,
-                        description: `Themes: ${row.Themes}`
+                        description: `Themes: ${safeThemes}`
                     };
                     MASTER_PUZZLE_POOL.scholar.unshift(dailyPz);
                     this.active = true;
@@ -4746,8 +4815,8 @@
                 const lastSolved = localStorage.getItem('chess_wiz_daily_last');
                 if (lastSolved !== today) {
                     const streak = parseInt(localStorage.getItem('chess_wiz_daily_streak') || '0', 10) + 1;
-                    localStorage.setItem('chess_wiz_daily_streak', String(streak));
-                    localStorage.setItem('chess_wiz_daily_last', today);
+                    ArcaneSecurity.trustedStorageSet('chess_wiz_daily_streak', String(streak));
+                    ArcaneSecurity.trustedStorageSet('chess_wiz_daily_last', today);
                     if (typeof showToast === 'function') showToast(`🔥 Daily Trial Cleared! Streak: ${streak}`);
                 }
                 this.updateBadge();
@@ -4821,7 +4890,7 @@
                 const finalScore = this.score;
                 this.stop();
                 const best = Math.max(finalScore, parseInt(localStorage.getItem('chess_wiz_rush_best') || '0', 10));
-                localStorage.setItem('chess_wiz_rush_best', String(best));
+                ArcaneSecurity.trustedStorageSet('chess_wiz_rush_best', String(best));
                 if (typeof showToast === 'function') showToast(`⚡ Puzzle Rush Over (${reason})! Score: ${finalScore} • Best: ${best}`);
             },
 
@@ -5904,7 +5973,7 @@
                 const list = this.getUnlocked();
                 if (list.includes(id)) return;
                 list.push(id);
-                localStorage.setItem('chess_wiz_trophies', JSON.stringify(list));
+                ArcaneSecurity.trustedStorageSet('chess_wiz_trophies', JSON.stringify(list));
                 const def = this.defs.find(d => d.id === id);
                 if (def && typeof showToast === 'function') showToast(`🏅 Trophy Unlocked: ${def.icon} ${def.title}!`);
             },
@@ -5938,9 +6007,10 @@
             checkUrlOnLoad() {
                 const params = new URLSearchParams(window.location.search);
                 const rep = params.get('replay');
-                if (!rep) return;
+                if (!rep || rep.length > 65536) return;
                 try {
                     const pgn = decodeURIComponent(escape(atob(rep)));
+                    if (pgn.length > 65536) return;
                     const tmp = new Chess();
                     if (tmp.load_pgn(pgn) && tmp.history().length) {
                         const hist = tmp.history({ verbose: true });
@@ -6096,8 +6166,11 @@
                 const shownName = currentDisplayName || currentAuthUser.split('@')[0];
                 if (btnLabel) btnLabel.textContent = shownName.length > 30 ? shownName.slice(0, 29) + '…' : shownName;
 
-                if (currentAvatarUrl && avatarImg) {
-                    avatarImg.src = currentAvatarUrl;
+                const safeAvatar = (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.sanitizeURL)
+                    ? ArcaneSecurity.sanitizeURL(currentAvatarUrl, Object.values(PRESET_AVATARS))
+                    : currentAvatarUrl;
+                if (safeAvatar && avatarImg) {
+                    avatarImg.src = safeAvatar;
                     avatarImg.classList.remove('hidden');
                     defaultIcon?.classList.add('hidden');
                 } else {
@@ -6146,8 +6219,12 @@
             const topAvatar = document.getElementById('modal-top-avatar');
             const topIcon = document.getElementById('modal-top-icon');
 
-            if (currentAvatarUrl) {
-                preview.src = currentAvatarUrl;
+            const safeAvatar = (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.sanitizeURL)
+                ? ArcaneSecurity.sanitizeURL(currentAvatarUrl, Object.values(PRESET_AVATARS))
+                : currentAvatarUrl;
+
+            if (safeAvatar) {
+                preview.src = safeAvatar;
                 preview.classList.remove('hidden');
                 emptyIcon?.classList.add('hidden');
 
@@ -6158,7 +6235,7 @@
                 if (hoverText) hoverText.textContent = 'Remove';
 
                 if (topAvatar) {
-                    topAvatar.src = currentAvatarUrl;
+                    topAvatar.src = safeAvatar;
                     topAvatar.classList.remove('hidden');
                 }
                 topIcon?.classList.add('hidden');
@@ -6204,6 +6281,19 @@
         window.handleAvatarFileUpload = function(event) {
             const file = event.target.files?.[0];
             if (!file) return;
+            const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                sound.playCheck();
+                showToast('🛡️ Security Alert: Only PNG, JPEG, WEBP, or GIF avatars are allowed.');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                sound.playCheck();
+                showToast('🛡️ Image too large (max 5 MB).');
+                event.target.value = '';
+                return;
+            }
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const img = new Image();
@@ -6408,8 +6498,8 @@
                         code === 'auth/invalid-credential' ||
                         code === 'auth/invalid-login-credentials'
                     ) {
-                        if (authMode === 'signin' && accountsVault[email] && (accountsVault[email] === hashedPass || accountsVault[email] === pass)) {
-                            // Auto-upgrade legacy plain-text password to SHA-256 hash
+                        if (authMode === 'signin' && accountsVault[email] && await ArcaneSecurity.verifyPasswordHash(pass, email, accountsVault[email])) {
+                            // Auto-upgrade legacy SHA-256 or plain-text password to PBKDF2-SHA256
                             accountsVault[email] = hashedPass;
                             ArcaneSecurity.trustedStorageSet('chess_wiz_accounts_db', JSON.stringify(accountsVault));
                             completeUserSignIn(email, 'Email', null, null, 'Signed In successfully');
@@ -6438,7 +6528,7 @@
                 ArcaneSecurity.trustedStorageSet('chess_wiz_accounts_db', JSON.stringify(accountsVault));
                 completeUserSignIn(email, 'New Account', null, null, 'Account created successfully');
             } else {
-                if (!accountsVault[email] || (accountsVault[email] !== hashedPass && accountsVault[email] !== pass)) {
+                if (!accountsVault[email] || !(await ArcaneSecurity.verifyPasswordHash(pass, email, accountsVault[email]))) {
                     sound.playCheck();
                     showToast('User name or Password is Incorrect');
                     return;
@@ -6486,7 +6576,10 @@
             }
         };
 
-        // 2. SIMULATED POPUP ONLY FOR MICROSOFT & APPLE (Google is completely removed from here!)
+        // 2. SIMULATED POPUP ONLY FOR MICROSOFT & APPLE (With CSRF Nonce & Source Verification)
+        let activeSocialAuthPopup = null;
+        let activeSocialAuthNonce = null;
+
         window.handleSocialSignIn = async function(provider) {
             sound.playSelect();
 
@@ -6502,21 +6595,16 @@
             const popup = window.open('about:blank', `${provider}SignInPopup`, `width=${width},height=${height},left=${left},top=${top}`);
             if (!popup) { alert('Please allow popups to sign in!'); return; }
 
-            const savedEmail = localStorage.getItem(`chess_wiz_last_${provider.toLowerCase()}`) || `sidharth@${brand.domain}`;
-            popup.document.write(`
-                <!DOCTYPE html><html><head><title>${brand.title}</title>
-                <style>
-                    /* Diagonal split-color swatch for piece themes */
-                    .theme-swatch {
-                        width: 18px;
-                        height: 18px;
-                        border-radius: 4px;
-                        display: inline-block;
-                        border: 1px solid rgba(255,255,255,0.3);
-                        flex-shrink: 0;
-                        background-size: 100% 100%;
-                    }
+            activeSocialAuthPopup = popup;
+            activeSocialAuthNonce = ArcaneSecurity.generateNonce(16);
 
+            const rawSaved = localStorage.getItem(`chess_wiz_last_${provider.toLowerCase()}`) || `sidharth@${brand.domain}`;
+            const savedEmail = ArcaneSecurity.escapeHTML(ArcaneSecurity.sanitize(rawSaved, 120));
+            const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+
+            popup.document.write(`
+                <!DOCTYPE html><html><head><title>${ArcaneSecurity.escapeHTML(brand.title)}</title>
+                <style>
                     body { font-family: sans-serif; padding: 28px; display: flex; align-items: center; justify-content: center; min-height: 85vh; margin: 0; }
                     .card { max-width: 350px; width: 100%; border: 1px solid #ddd; border-radius: 12px; padding: 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
                     h2 { margin: 0 0 6px; font-size: 20px; text-align: center; }
@@ -6527,31 +6615,51 @@
                     button { width: 100%; height: 38px; background: ${brand.accent}; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
                 </style></head><body>
                 <div class="card">
-                    <h2>${brand.title}</h2>
+                    <h2>${ArcaneSecurity.escapeHTML(brand.title)}</h2>
                     <p>Continue to <strong>Chess Wiz Cathedral</strong></p>
-                    <div class="acct" onclick="finish('${savedEmail}')">Continue as ${savedEmail}</div>
-                    <form onsubmit="event.preventDefault(); finish(document.getElementById('em').value);">
+                    <div class="acct" id="saved-acct-btn">Continue as ${savedEmail}</div>
+                    <form id="social-form">
                         <input type="email" id="em" placeholder="name@${brand.domain}" required />
                         <input type="password" placeholder="Password" required />
                         <button type="submit">Continue</button>
                     </form>
                 </div>
                 <script>
+                    var _nonce = ${JSON.stringify(activeSocialAuthNonce)};
+                    var _provider = ${JSON.stringify(provider)};
+                    var _savedEmail = ${JSON.stringify(rawSaved)};
+                    var _targetOrigin = ${JSON.stringify(targetOrigin)};
                     function finish(email) {
-                        window.opener.postMessage({ type: 'CHESS_WIZ_OAUTH_SUCCESS', provider: '${provider}', email: email.trim() }, '*');
+                        window.opener.postMessage({ type: 'CHESS_WIZ_OAUTH_SUCCESS', provider: _provider, email: String(email || '').trim(), nonce: _nonce }, _targetOrigin);
                         window.close();
                     }
+                    document.getElementById('saved-acct-btn').addEventListener('click', function() { finish(_savedEmail); });
+                    document.getElementById('social-form').addEventListener('submit', function(e) { e.preventDefault(); finish(document.getElementById('em').value); });
                 <\/script></body></html>
             `);
             popup.document.close();
         };
 
         window.addEventListener('message', (event) => {
-            if (event.data && event.data.type === 'CHESS_WIZ_OAUTH_SUCCESS') {
-                const { provider, email } = event.data;
-                localStorage.setItem(`chess_wiz_last_${provider.toLowerCase()}`, email);
-                completeUserSignIn(email, provider);
+            if (!event.data || event.data.type !== 'CHESS_WIZ_OAUTH_SUCCESS') return;
+            // Verify message came from our active popup with a valid one-time CSRF nonce
+            if (!activeSocialAuthPopup || event.source !== activeSocialAuthPopup || !activeSocialAuthNonce || event.data.nonce !== activeSocialAuthNonce) {
+                console.error('🛡️ [Arcane Security] Blocked unverified OAuth postMessage!');
+                return;
             }
+            activeSocialAuthNonce = null;
+            activeSocialAuthPopup = null;
+
+            const provider = String(event.data.provider || '');
+            if (provider !== 'Microsoft' && provider !== 'Apple') return;
+
+            const cleanEmail = String(event.data.email || '').trim().toLowerCase();
+            if (!/^[^\s@<>'"`]+@[^\s@<>'"`]+\.[^\s@<>'"`]+$/.test(cleanEmail) || cleanEmail.length > 120) {
+                showToast('🛡️ Security Alert: Invalid email format rejected.');
+                return;
+            }
+            localStorage.setItem(`chess_wiz_last_${provider.toLowerCase()}`, cleanEmail);
+            completeUserSignIn(cleanEmail, provider);
         });
         window.openAuthModal = function() {
             const modal = document.getElementById('auth-modal');
@@ -6613,17 +6721,35 @@
         };
         
         // ============================================================================
-        // 🛡️ ARCANE SECURITY SHIELD — SOVEREIGN EDITION (DEV-LOCK, FIREWALL & SENTINEL)
+        // 🛡️ ARCANE SECURITY SHIELD — SOVEREIGN EDITION (HARDENED CRYPTO, FIREWALL & SENTINEL)
         // ============================================================================
         const ArcaneSecurity = (function() {
             const SECRET_SALT = "Cathedral_Sovereign_Salt_2026_#9A";
-            // SHA-256 hash of your default Developer Master Passkey: "Sid_Archmage_2026!"
-            // (Even if someone views page source, they only see this hash, NOT your passkey!)
+            // SHA-256 hash of your default Developer Master Passkey
             const DEV_PASSKEY_HASH = "57636310d8880f2a5b281746280a81dba675013b51e0477ded0647637248654e";
+            const PBKDF2_ITERATIONS = 100000;
 
             let isDeveloperAuthorized = false;
             let internalWriteToken = false;
+            let blockedEventsCount = 0;
+            let eloHmacReady = false;
             const rateLimits = {};
+
+            function recordBlockedEvent(reason) {
+                blockedEventsCount++;
+                if (reason) console.error(`🛡️ [Arcane Security] ${reason}`);
+            }
+
+            // Frame-isolation check (anti-clickjacking telemetry)
+            let frameIsolated = true;
+            try {
+                frameIsolated = (window.top === window.self);
+            } catch (e) {
+                frameIsolated = false;
+            }
+            if (!frameIsolated) {
+                recordBlockedEvent('Untrusted framing detected; sensitive controls restricted.');
+            }
 
             // Capture native functions without hard-binding so sessionStorage survives!
             const nativeSetItem = Storage.prototype.setItem;
@@ -6639,29 +6765,44 @@
                 }
             }
 
-            // Only lock ELO and Accounts DB — never block Firebase Auth User!
+            function trustedStorageRemove(key) {
+                internalWriteToken = true;
+                try {
+                    nativeRemoveItem.call(localStorage, key);
+                } finally {
+                    internalWriteToken = false;
+                }
+            }
+
+            // Lock ELO, Accounts DB, progression stats & Cloud saves — never block Firebase Auth User!
             const PROTECTED_KEYS = [
                 'chess_wiz_ai_elo',
-                'chess_wiz_ai_elo_sig_v2',
-                'chess_wiz_accounts_db'
+                'chess_wiz_ai_elo_sig',
+                'chess_wiz_ai_elo_hmac',
+                'chess_wiz_accounts_db',
+                'chess_wiz_daily_streak',
+                'chess_wiz_daily_last',
+                'chess_wiz_rush_best',
+                'chess_wiz_trophies',
+                'chess_wiz_cloud_active_match',
+                'chess_wiz_cloud_previous_match'
             ];
 
             Storage.prototype.setItem = function(key, value) {
                 if (this === localStorage && PROTECTED_KEYS.includes(String(key))) {
                     if (!internalWriteToken && !isDeveloperAuthorized) {
-                        console.error(`🛡️ [Arcane Firewall] Unauthorized modification of "${key}" blocked!`);
+                        recordBlockedEvent(`[Arcane Firewall] Unauthorized modification of "${key}" blocked!`);
                         if (typeof showToast === 'function') showToast('🛡️ Security Firewall: Data Edit Blocked!');
                         return;
                     }
                 }
-                // Use .call(this) so sessionStorage works perfectly for Firebase
                 return nativeSetItem.call(this, key, value);
             };
 
             Storage.prototype.removeItem = function(key) {
                 if (this === localStorage && PROTECTED_KEYS.includes(String(key))) {
                     if (!internalWriteToken && !isDeveloperAuthorized) {
-                        console.error(`🛡️ [Arcane Firewall] Unauthorized deletion of "${key}" blocked!`);
+                        recordBlockedEvent(`[Arcane Firewall] Unauthorized deletion of "${key}" blocked!`);
                         if (typeof showToast === 'function') showToast('🛡️ Security Firewall: Deletion Blocked!');
                         return;
                     }
@@ -6671,32 +6812,69 @@
 
             Storage.prototype.clear = function() {
                 if (this === localStorage && !isDeveloperAuthorized) {
-                    console.error('🛡️ [Arcane Firewall] localStorage.clear() blocked!');
+                    recordBlockedEvent('[Arcane Firewall] localStorage.clear() blocked!');
                     if (typeof showToast === 'function') showToast('🛡️ Security Firewall: Storage Wipe Blocked!');
                     return;
                 }
                 return nativeClear.call(this);
             };
 
-            // 2. DEVELOPER MASTER PASSKEY UNLOCK / LOCK
+            // 2. CRYPTOGRAPHIC PRIMITIVES (SHA-256, HMAC-SHA256, PBKDF2-SHA256, CSPRNG)
             async function sha256Raw(str) {
                 const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
                 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
             }
 
+            async function signHmac(message) {
+                if (typeof crypto !== 'undefined' && crypto.subtle) {
+                    try {
+                        const enc = new TextEncoder();
+                        const key = await crypto.subtle.importKey(
+                            'raw',
+                            enc.encode(SECRET_SALT),
+                            { name: 'HMAC', hash: 'SHA-256' },
+                            false,
+                            ['sign']
+                        );
+                        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(String(message)));
+                        return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+                    } catch (e) {}
+                }
+                return sha256Raw(String(message) + '::' + SECRET_SALT);
+            }
+
+            function constantTimeEqual(a, b) {
+                if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+                let diff = 0;
+                for (let i = 0; i < a.length; i++) {
+                    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+                }
+                return diff === 0;
+            }
+
+            function generateNonce(byteCount = 16) {
+                const bytes = new Uint8Array(byteCount);
+                crypto.getRandomValues(bytes);
+                return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+
             async function unlockDev(passkey) {
+                if (!frameIsolated) {
+                    recordBlockedEvent('Developer unlock blocked inside untrusted frame.');
+                    return false;
+                }
                 if (!checkRateLimit('dev_unlock', 4, 60000)) {
-                    console.warn('🛡️ Too many failed Developer Passkey attempts! Wait 60s.');
+                    recordBlockedEvent('Rate limit exceeded for Developer Passkey.');
                     return false;
                 }
                 const candidateHash = await sha256Raw(String(passkey || '') + "::" + SECRET_SALT);
-                if (candidateHash === DEV_PASSKEY_HASH) {
+                if (constantTimeEqual(candidateHash, DEV_PASSKEY_HASH)) {
                     isDeveloperAuthorized = true;
                     console.log('%c🔓 [Arcane Security] Developer Mode UNLOCKED by Sidharth. Full administrative access granted.', 'color: #34d399; font-weight: bold;');
                     if (typeof showToast === 'function') showToast('🔓 Developer Mode Unlocked!');
                     return true;
                 }
-                console.error('🛡️ [Arcane Security] Invalid Developer Passkey! Access Denied.');
+                recordBlockedEvent('Invalid Developer Passkey attempt.');
                 if (typeof showToast === 'function') showToast('🛡️ Access Denied: Invalid Developer Passkey!');
                 return false;
             }
@@ -6707,26 +6885,85 @@
                 if (typeof showToast === 'function') showToast('🔒 Developer Mode Locked!');
             }
 
-            // 3. Anti-XSS Input Sanitizer
-            function sanitize(input, maxLength = 250) {
+            // 3. Anti-XSS Input, HTML, URL & Prototype-Pollution-Safe JSON Sanitizers
+            function escapeHTML(input) {
                 if (typeof input !== 'string') return '';
-                return input
-                    .replace(/[&<>"'`=\/]/g, function (s) {
-                        return ({
-                            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
-                            "'": '&#39;', '/': '&#x2F;', '`': '&#x60;', '=': '&#x3D;'
-                        })[s];
-                    })
-                    .trim()
-                    .slice(0, maxLength);
+                return input.replace(/[&<>"'`=\/]/g, function (s) {
+                    return ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
+                        "'": '&#39;', '/': '&#x2F;', '`': '&#x60;', '=': '&#x3D;'
+                    })[s];
+                });
             }
 
-            // 4. Cryptographic SHA-256 Password Hasher
-            async function hashPassword(plainText, emailSalt) {
+            function sanitize(input, maxLength = 250) {
+                if (typeof input !== 'string') return '';
+                return escapeHTML(input).trim().slice(0, maxLength);
+            }
+
+            function sanitizeURL(url, allowedPresets = []) {
+                if (typeof url !== 'string') return '';
+                const trimmed = url.trim();
+                if (!trimmed) return '';
+                if (Array.isArray(allowedPresets) && allowedPresets.includes(trimmed)) return trimmed;
+                if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return trimmed;
+                try {
+                    const parsed = new URL(trimmed, window.location.href);
+                    if (parsed.protocol === 'https:') return parsed.href;
+                    if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
+                        return parsed.href;
+                    }
+                } catch (e) {}
+                recordBlockedEvent(`Blocked unsafe URL scheme: ${trimmed.slice(0, 48)}`);
+                return '';
+            }
+
+            function safeJsonParse(rawText, maxBytes = 2 * 1024 * 1024) {
+                if (typeof rawText !== 'string' || rawText.length > maxBytes) return null;
+                try {
+                    return JSON.parse(rawText, (key, value) => {
+                        if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+                        return value;
+                    });
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            // 4. PBKDF2-SHA256 Password Hasher (100,000 iterations) + Legacy SHA-256 Verifier
+            async function hashPasswordLegacy(plainText, emailSalt) {
                 return sha256Raw(plainText + "::" + emailSalt.toLowerCase() + "::" + SECRET_SALT);
             }
 
-            // 5. Anti-Tamper Checksum for ELO (Stable across page refreshes & login states!)
+            async function hashPassword(plainText, emailSalt) {
+                const saltStr = `ChessWiz_PBKDF2::${String(emailSalt || '').toLowerCase()}::${SECRET_SALT}`;
+                if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.deriveBits === 'function') {
+                    try {
+                        const enc = new TextEncoder();
+                        const keyMat = await crypto.subtle.importKey('raw', enc.encode(plainText), 'PBKDF2', false, ['deriveBits']);
+                        const bits = await crypto.subtle.deriveBits(
+                            { name: 'PBKDF2', salt: enc.encode(saltStr), iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                            keyMat,
+                            256
+                        );
+                        const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+                        return `pbkdf2$${PBKDF2_ITERATIONS}$${hex}`;
+                    } catch (e) {}
+                }
+                return hashPasswordLegacy(plainText, emailSalt);
+            }
+
+            async function verifyPasswordHash(plainText, emailSalt, storedHash) {
+                if (typeof storedHash !== 'string' || !storedHash) return false;
+                if (storedHash.startsWith(`pbkdf2$${PBKDF2_ITERATIONS}$`)) {
+                    const candidate = await hashPassword(plainText, emailSalt);
+                    return constantTimeEqual(candidate, storedHash);
+                }
+                const legacyCandidate = await hashPasswordLegacy(plainText, emailSalt);
+                return constantTimeEqual(legacyCandidate, storedHash) || constantTimeEqual(plainText, storedHash);
+            }
+
+            // 5. Anti-Tamper Checksum + HMAC-SHA256 Seal for ELO
             function computeSignature(valueStr) {
                 let hash = 5381;
                 const combined = String(valueStr).trim() + "::" + SECRET_SALT;
@@ -6741,6 +6978,10 @@
                 const cleanElo = Math.max(100, Math.min(4000, parseInt(eloValue, 10) || 1000));
                 trustedStorageSet('chess_wiz_ai_elo', String(cleanElo));
                 trustedStorageSet('chess_wiz_ai_elo_sig', computeSignature(String(cleanElo)));
+                signHmac(`elo:${cleanElo}`).then(hmac => {
+                    trustedStorageSet('chess_wiz_ai_elo_hmac', hmac);
+                    eloHmacReady = true;
+                }).catch(() => {});
                 return cleanElo;
             }
 
@@ -6748,14 +6989,37 @@
                 const rawElo = localStorage.getItem('chess_wiz_ai_elo');
                 const sig = localStorage.getItem('chess_wiz_ai_elo_sig');
                 if (!rawElo) return setProtectedElo(1000);
-                // Auto-seal if signature is from an older format or not set yet
                 if (!sig) return setProtectedElo(rawElo);
                 if (computeSignature(rawElo) !== sig) {
-                    console.warn("🛡️ Security Alert: Unauthorized ELO tampering detected! Resetting to 1000 ELO.");
+                    recordBlockedEvent('Unauthorized ELO tampering detected! Resetting to 1000 ELO.');
                     if (typeof showToast === 'function') showToast("🛡️ Security Alert: ELO Tampering Blocked!");
                     return setProtectedElo(1000);
                 }
                 return parseInt(rawElo, 10) || 1000;
+            }
+
+            async function verifyEloIntegrityAsync() {
+                if (isDeveloperAuthorized) return;
+                const rawElo = localStorage.getItem('chess_wiz_ai_elo');
+                const storedHmac = localStorage.getItem('chess_wiz_ai_elo_hmac');
+                if (!rawElo) return;
+                const expectedHmac = await signHmac(`elo:${rawElo}`);
+                if (!storedHmac) {
+                    // Auto-migrate valid legacy ELO to HMAC-SHA256
+                    if (computeSignature(rawElo) === localStorage.getItem('chess_wiz_ai_elo_sig')) {
+                        trustedStorageSet('chess_wiz_ai_elo_hmac', expectedHmac);
+                        eloHmacReady = true;
+                    }
+                    return;
+                }
+                eloHmacReady = true;
+                if (!constantTimeEqual(storedHmac, expectedHmac)) {
+                    recordBlockedEvent('HMAC-SHA256 ELO mismatch detected! Resetting to 1000 ELO.');
+                    if (typeof showToast === 'function') showToast('🛡️ Security Alert: ELO HMAC Tampering Blocked!');
+                    const resetVal = setProtectedElo(1000);
+                    if (typeof playerAiElo !== 'undefined') playerAiElo = resetVal;
+                    if (typeof updateAuthHeaderUI === 'function') updateAuthHeaderUI();
+                }
             }
 
             // 6. Brute-Force & Spam Rate Limiter
@@ -6769,7 +7033,7 @@
                 return true;
             }
 
-            // 7. Cryptographic Save-File Seal
+            // 7. Cryptographic Save-File Seal (With Bounds & Move Validation)
             async function signSavePayload(payloadObj) {
                 const coreString = [
                     payloadObj.gameMode || '',
@@ -6784,24 +7048,26 @@
 
             async function verifySavePayload(payloadObj) {
                 if (isDeveloperAuthorized) return true;
-                if (!payloadObj || typeof payloadObj !== 'object') return false;
+                if (!payloadObj || typeof payloadObj !== 'object' || Array.isArray(payloadObj)) return false;
                 if (payloadObj._arcaneSeal) {
                     const expectedSeal = await signSavePayload(payloadObj);
-                    return payloadObj._arcaneSeal === expectedSeal;
+                    return constantTimeEqual(String(payloadObj._arcaneSeal), expectedSeal);
                 }
                 try {
                     const testChess = new Chess();
                     if (Array.isArray(payloadObj.historyVerbose) && payloadObj.historyVerbose.length > 0) {
+                        if (payloadObj.historyVerbose.length > 600) return false;
                         for (const m of payloadObj.historyVerbose) {
+                            if (!m || typeof m.from !== 'string' || typeof m.to !== 'string') return false;
                             if (!testChess.move({ from: m.from, to: m.to, promotion: m.promotion || 'q' })) return false;
                         }
                         if (payloadObj.fen && testChess.fen() !== payloadObj.fen) return false;
                         return true;
-                    } else if (payloadObj.pgn) {
+                    } else if (typeof payloadObj.pgn === 'string' && payloadObj.pgn.length <= 65536) {
                         if (!testChess.load_pgn(payloadObj.pgn)) return false;
                         if (payloadObj.fen && testChess.fen() !== payloadObj.fen) return false;
                         return true;
-                    } else if (payloadObj.fen) {
+                    } else if (typeof payloadObj.fen === 'string' && payloadObj.fen.length <= 128) {
                         const v = testChess.validate_fen(payloadObj.fen);
                         return Boolean(v && v.valid);
                     }
@@ -6811,7 +7077,7 @@
                 return false;
             }
 
-            // 8. LIVE DOM MUTATION SENTINEL (Allows Official Google & Firebase Auth Scripts/Iframes)
+            // 8. LIVE DOM MUTATION SENTINEL (Blocks Untrusted Scripts, Plugins, Iframes & javascript: URIs)
             const domSentinel = new MutationObserver((mutations) => {
                 if (isDeveloperAuthorized) return;
                 for (const m of mutations) {
@@ -6819,8 +7085,14 @@
                         if (node.nodeType === 1) {
                             const tag = node.tagName ? node.tagName.toUpperCase() : '';
                             const src = (node.src || '').toLowerCase();
+                            const href = (node.getAttribute && (node.getAttribute('href') || '')).toLowerCase().trim();
 
-                            // Allow official Google / Firebase authentication scripts & iframes
+                            if (href.startsWith('javascript:') || src.startsWith('javascript:')) {
+                                node.remove();
+                                recordBlockedEvent(`[Arcane DOM Sentinel] Blocked javascript: URI in <${tag}>`);
+                                return;
+                            }
+
                             const isTrustedGoogleOrFirebase =
                                 src.includes('google.com') ||
                                 src.includes('googleapis.com') ||
@@ -6829,14 +7101,13 @@
                                 src.includes('firebaseio.com');
 
                             if (tag === 'SCRIPT') {
-                                // Only block external scripts that are NOT from Google/Firebase
                                 if (src && !isTrustedGoogleOrFirebase && !src.startsWith(window.location.origin)) {
                                     node.remove();
-                                    console.error(`🛡️ [Arcane DOM Sentinel] Blocked untrusted <SCRIPT>: ${src}`);
+                                    recordBlockedEvent(`[Arcane DOM Sentinel] Blocked untrusted <SCRIPT>: ${src}`);
                                 }
                             } else if (['OBJECT', 'EMBED'].includes(tag)) {
                                 node.remove();
-                                console.error(`🛡️ [Arcane DOM Sentinel] Unauthorized <${tag}> destroyed!`);
+                                recordBlockedEvent(`[Arcane DOM Sentinel] Unauthorized <${tag}> destroyed!`);
                             } else if (tag === 'IFRAME') {
                                 setTimeout(() => {
                                     const iframeSrc = (node.src || '').toLowerCase();
@@ -6847,10 +7118,10 @@
                                         iframeSrc.includes('google.com') ||
                                         iframeSrc.includes('googleapis.com')
                                     ) {
-                                        return; // Official Auth Iframe — Let it work!
+                                        return;
                                     }
                                     node.remove();
-                                    console.error(`🛡️ [Arcane DOM Sentinel] Unauthorized <IFRAME> destroyed!`);
+                                    recordBlockedEvent(`[Arcane DOM Sentinel] Unauthorized <IFRAME> destroyed!`);
                                 }, 150);
                             }
                         }
@@ -6877,6 +7148,7 @@
                 if (typeof PIECE_THEMES !== 'undefined') deepFreeze(PIECE_THEMES);
                 if (typeof MASTER_PUZZLE_POOL !== 'undefined') deepFreeze(MASTER_PUZZLE_POOL);
                 if (typeof PIECE_VALUES !== 'undefined') deepFreeze(PIECE_VALUES);
+                verifyEloIntegrityAsync();
             }, 250);
 
             setInterval(() => {
@@ -6886,20 +7158,40 @@
                     playerAiElo = verified;
                     if (typeof updateAuthHeaderUI === 'function') updateAuthHeaderUI();
                 }
+                verifyEloIntegrityAsync();
             }, 4000);
+
+            function getSecurityStatus() {
+                return {
+                    protectedKeysCount: PROTECTED_KEYS.length,
+                    passwordKdf: `PBKDF2-SHA256 (${PBKDF2_ITERATIONS.toLocaleString()} iter)`,
+                    eloHmacReady,
+                    domSentinelActive: true,
+                    frameIsolated,
+                    blockedEvents: blockedEventsCount
+                };
+            }
 
             const api = {
                 sanitize,
+                escapeHTML,
+                sanitizeURL,
+                safeJsonParse,
+                generateNonce,
                 hashPassword,
+                hashPasswordLegacy,
+                verifyPasswordHash,
                 setProtectedElo,
                 getVerifiedElo,
                 checkRateLimit,
                 signSavePayload,
                 verifySavePayload,
                 trustedStorageSet,
+                trustedStorageRemove,
                 unlockDev,
                 lockDev,
-                isDevUnlocked: () => isDeveloperAuthorized
+                isDevUnlocked: () => isDeveloperAuthorized,
+                getSecurityStatus
             };
             return Object.freeze(api);
         })();
@@ -7005,6 +7297,11 @@
 
         window.handleBugReportSubmit = async function(e) {
             e.preventDefault();
+            if (!ArcaneSecurity.checkRateLimit('bug_report', 3, 120000)) {
+                sound.playCheck();
+                showToast('🛡️ Please wait a couple of minutes before sending another report.');
+                return;
+            }
             const type = document.getElementById('bug-subject-input').value;
             const descInput = document.getElementById('bug-message-input');
             const desc = descInput.value.trim();
