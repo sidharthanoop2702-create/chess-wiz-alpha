@@ -9,7 +9,13 @@
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; worker-src 'self' blob: data: https:; img-src 'self' https: data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://datasets-server.huggingface.co https://formsubmit.co;">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0d0b12">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Chess Wiz">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Chess%20Wiz%20%E2%80%94%20The%20Arcane%20Sanctuary%22%2C%22short_name%22%3A%22Chess%20Wiz%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0b12%22%2C%22theme_color%22%3A%22%230d0b12%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%252064%252064'%253E%253Crect%2520width%3D'64'%2520height%3D'64'%2520rx%3D'16'%2520fill%3D'%25230d0b12'%2F%253E%253Cpath%2520d%3D'M12%252045L9%252021L23%252033L32%252011L41%252033L55%252021L52%252045H12Z'%2520stroke%3D'%2523fde68a'%2520stroke-width%3D'3.5'%2520fill%3D'none'%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
     <title>Chess Wiz — The Arcane Sanctuary</title>
     <script>
         // Silence harmless third-party CDN startup notices (Tailwind CDN & Tone.js pre-gesture notice)
@@ -40,10 +46,10 @@
             --on-secondary: #e8def8;
             --outline: rgba(147, 143, 153, 0.28);
         }
-        * { user-select: none; -webkit-user-select: none; box-sizing: border-box; }
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0d0b12; font-family: 'Inter', sans-serif; color: #e6e1e5; }
-        #canvas-container { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
-        canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+        * { user-select: none; -webkit-user-select: none; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #0d0b12; font-family: 'Inter', sans-serif; color: #e6e1e5; }
+        #canvas-container { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
+        canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
         canvas:active { cursor: grabbing; }
         .md3-surface { background: rgba(22, 20, 30, 0.90); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--outline); box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
         .md3-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; height: 2.65rem; padding: 0 1.05rem; border-radius: 9999px; font-size: 0.85rem; font-weight: 500; transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease; color: #e6e1e5; background: rgba(255,255,255,0.05); border: 1px solid transparent; cursor: pointer; }
@@ -864,8 +870,8 @@
         </div>
     </header>
 
-    <!-- Enlarged Vertical Puzzle Objective HUD (Fixed on Left Side) -->
-    <div id="puzzle-banner" class="fixed top-28 left-6 z-20 w-80 sm:w-96 hidden pointer-events-none">
+    <!-- Enlarged Vertical Puzzle Objective HUD (Fixed on Left Side, Mobile Responsive) -->
+    <div id="puzzle-banner" class="fixed top-28 left-3 right-3 sm:right-auto sm:left-6 z-20 sm:w-96 hidden pointer-events-none">
         <div class="md3-surface rounded-3xl p-5 border border-emerald-400/50 shadow-2xl flex flex-col gap-3.5 pointer-events-auto text-left">
             <div class="flex items-center justify-between pb-2 border-b border-white/10">
                 <span id="puzzle-badge-num" class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-emerald-500/30 text-emerald-200">Archmage 1/3</span>
@@ -898,8 +904,8 @@
         </div>
     </div>
 
-    <!-- Left-Side Visual Review HUD (Simplified Single-Move Replay) -->
-    <div id="visual-review-banner" class="fixed top-28 left-6 z-40 w-80 sm:w-[22rem] hidden pointer-events-none">
+    <!-- Left-Side Visual Review HUD (Simplified Single-Move Replay, Mobile Responsive) -->
+    <div id="visual-review-banner" class="fixed top-28 left-3 right-3 sm:right-auto sm:left-6 z-40 sm:w-[22rem] hidden pointer-events-none">
         <div class="md3-surface rounded-3xl p-5 border border-sky-400/50 shadow-2xl flex flex-col gap-3.5 pointer-events-auto text-left">
             <!-- Header -->
             <div class="flex items-center justify-between pb-2 border-b border-white/10">
@@ -955,6 +961,14 @@
             <div id="live-movesheet-list" class="max-h-48 overflow-y-auto font-mono text-[11px] text-white/85 space-y-1 pr-1">
                 <div class="text-white/40 text-center py-2">No moves yet</div>
             </div>
+            <!-- Quick Algebraic Move & Voice Input -->
+            <form onsubmit="AlgebraicInput.submit(event)" class="pt-1.5 border-t border-white/10 flex items-center gap-1">
+                <input type="text" id="algebraic-move-input" placeholder="Move (e.g. Nf3, O-O)" autocomplete="off" class="flex-1 h-7 px-2.5 rounded-lg bg-black/50 border border-white/15 text-[11px] text-white font-mono outline-none focus:border-amber-300" />
+                <button type="button" onclick="ArcaneVoice.listenForMove()" title="Speak Move" class="w-7 h-7 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/35 text-purple-200 flex items-center justify-center shrink-0">
+                    <span id="voice-mic-icon" class="material-symbols-rounded !text-sm">mic</span>
+                </button>
+                <button type="submit" class="px-2 h-7 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/35 text-amber-200 text-[10px] font-bold shrink-0">Go</button>
+            </form>
         </div>
     </div>
 
@@ -1164,8 +1178,8 @@
     </div>
 
     <!-- Bottom Navigation Dock (Hidden until Enter the Cathedral) -->
-    <nav id="bottom-dock-nav" aria-label="Game Controls" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-10 w-max max-w-[96vw] hud-hidden">
-        <div class="md3-surface rounded-full p-1.5 sm:p-2 flex items-center justify-center flex-wrap gap-1 sm:gap-1.5">
+    <nav id="bottom-dock-nav" aria-label="Game Controls" class="fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-10 w-max max-w-[96vw] hud-hidden" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+        <div class="md3-surface rounded-full p-1 sm:p-2 flex items-center justify-center flex-wrap gap-1 sm:gap-1.5">
             <button id="btn-menu" class="md3-btn md3-btn-tonal"><span class="material-symbols-rounded">tune</span><span class="hidden sm:inline">Menu</span></button>
             <button id="btn-new-game" class="md3-btn md3-btn-primary"><span class="material-symbols-rounded">restart_alt</span><span class="hidden sm:inline">Restart</span></button>
             <button id="btn-difficulty" class="md3-btn"><span id="diff-icon" class="material-symbols-rounded text-purple-300">menu_book</span><span id="diff-label">AI: Scholar</span></button>
@@ -1222,11 +1236,15 @@
                 </div>
             </div>
 
-            <!-- Action Buttons: Resume Game, Settings, Quit Game -->
+            <!-- Action Buttons: Resume Game, Arcane Tools, Settings, Quit Game -->
             <div class="space-y-2">
                 <button type="button" onclick="closeInGameQuickMenu()" class="w-full md3-btn md3-btn-primary !h-10 !text-xs font-bold shadow-lg">
                     <span class="material-symbols-rounded !text-base">play_arrow</span>
                     <span>Resume Game</span>
+                </button>
+                <button type="button" onclick="closeInGameQuickMenu(); ArcaneTools.openModal();" class="w-full md3-btn md3-btn-tonal !h-10 !text-xs border border-amber-300/35 text-amber-200">
+                    <span class="material-symbols-rounded !text-base text-amber-300">auto_fix_high</span>
+                    <span>Arcane Tools &amp; Modes</span>
                 </button>
                 <button type="button" onclick="openSettingsFromQuickMenu()" class="w-full md3-btn md3-btn-tonal !h-10 !text-xs border border-purple-300/30">
                     <span class="material-symbols-rounded !text-base text-purple-200">settings</span>
@@ -1281,16 +1299,16 @@
         </div>
     </div>
  
-    <!-- Bottom-Left In-Game Help Button & AI Chatbot Drawer -->
-    <div id="in-game-help-container" class="fixed bottom-5 left-5 z-40">
+    <!-- Bottom-Left In-Game Help Button & AI Chatbot Drawer (Mobile-safe offset above dock) -->
+    <div id="in-game-help-container" class="fixed bottom-20 left-3 sm:bottom-5 sm:left-5 z-40" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
         <!-- Floating Help Trigger Button -->
-        <button type="button" onclick="toggleHelpChatbot()" id="btn-help-trigger" class="md3-surface md3-btn !h-11 !px-4 rounded-full border border-purple-300/40 shadow-2xl flex items-center gap-2 text-purple-200 hover:text-white">
+        <button type="button" onclick="toggleHelpChatbot()" id="btn-help-trigger" class="md3-surface md3-btn !h-10 sm:!h-11 !px-3 sm:!px-4 rounded-full border border-purple-300/40 shadow-2xl flex items-center gap-2 text-purple-200 hover:text-white">
             <span class="material-symbols-rounded text-amber-300 !text-xl">support_agent</span>
-            <span class="font-semibold text-xs sm:text-sm">Help &amp; AI</span>
+            <span class="font-semibold text-xs sm:text-sm hidden sm:inline">Help &amp; AI</span>
         </button>
 
         <!-- Pop-up Chatbot & Issue Reporter Panel -->
-        <div id="help-chatbot-panel" class="hidden absolute bottom-14 left-0 w-80 sm:w-96 md3-surface rounded-3xl border border-purple-300/35 shadow-2xl overflow-hidden flex flex-col">
+        <div id="help-chatbot-panel" class="hidden absolute bottom-14 left-0 w-[calc(100vw-1.5rem)] max-w-sm md3-surface rounded-3xl border border-purple-300/35 shadow-2xl overflow-hidden flex flex-col">
             <!-- Header -->
             <div class="p-3.5 bg-white/5 border-b border-white/10 flex items-center justify-between">
                 <div class="flex items-center gap-2">
@@ -1356,6 +1374,190 @@
                     <span>Send Message to Developer</span>
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Bottom-Right Arcane Tools & Mobile Quick-Action Pill -->
+    <div id="in-game-tools-container" class="fixed bottom-20 right-3 sm:bottom-5 sm:right-5 z-40 flex items-center gap-1.5" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+        <button type="button" onclick="ArcaneVoice.listenForMove()" id="btn-quick-mic" title="Voice Move" class="md3-surface md3-btn !h-10 sm:!h-11 !w-10 sm:!w-11 !p-0 rounded-full border border-purple-300/35 shadow-xl text-purple-200 hover:text-white">
+            <span class="material-symbols-rounded !text-lg">mic</span>
+        </button>
+        <button type="button" onclick="ArcaneTools.openModal()" id="btn-sanctuary-tools" class="md3-surface md3-btn !h-10 sm:!h-11 !px-3 sm:!px-4 rounded-full border border-amber-300/40 shadow-2xl flex items-center gap-2 text-amber-200 hover:text-white">
+            <span class="material-symbols-rounded text-amber-300 !text-xl">auto_fix_high</span>
+            <span class="font-semibold text-xs sm:text-sm hidden sm:inline">Arcane Tools</span>
+        </button>
+    </div>
+
+    <!-- Opening Repertoire Trainer HUD (Mobile Responsive) -->
+    <div id="opening-trainer-hud" class="fixed top-28 left-3 right-3 sm:right-auto sm:left-6 z-20 sm:w-80 hidden pointer-events-none">
+        <div class="md3-surface rounded-3xl p-4 border border-amber-400/50 shadow-2xl flex flex-col gap-2.5 pointer-events-auto text-left">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-amber-300">menu_book</span>
+                    <span id="ot-hud-title" class="font-gothic font-bold text-xs sm:text-sm text-white">Opening Drill</span>
+                </div>
+                <button type="button" onclick="OpeningTrainer.stop()" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-rose-500/30 text-[10px] text-white font-semibold">Exit</button>
+            </div>
+            <div id="ot-hud-status" class="text-xs text-amber-100/90 bg-amber-950/30 p-2.5 rounded-xl border border-amber-400/20">Play the book move...</div>
+            <div class="flex items-center justify-between text-[11px] text-white/70">
+                <span id="ot-hud-progress">Step 0 / 0</span>
+                <button type="button" onclick="OpeningTrainer.hint()" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/35 text-amber-200 font-semibold">Hint</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARCANE TOOLS & MODES HUB MODAL -->
+    <div id="arcane-tools-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="md3-surface rounded-3xl p-5 sm:p-6 max-w-md w-full border border-amber-400/40 shadow-2xl space-y-3.5 my-auto max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-amber-300">auto_fix_high</span>
+                    <h3 class="font-gothic text-base sm:text-lg font-bold text-white">Arcane Tools &amp; Modes</h3>
+                </div>
+                <button type="button" onclick="ArcaneTools.closeModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:text-white"><span class="material-symbols-rounded !text-base">close</span></button>
+            </div>
+
+            <!-- Action Modes -->
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="ArcaneTools.closeModal(); OnlineDuel.openModal();" class="menu-option-card rounded-2xl p-2.5 flex flex-col items-center gap-1 text-center">
+                    <span class="material-symbols-rounded text-sky-300 !text-xl">wifi_tethering</span>
+                    <span class="text-[11px] font-bold text-white">Online Duel</span>
+                </button>
+                <button type="button" onclick="ArcaneTools.closeModal(); OpeningTrainer.openModal();" class="menu-option-card rounded-2xl p-2.5 flex flex-col items-center gap-1 text-center">
+                    <span class="material-symbols-rounded text-amber-300 !text-xl">menu_book</span>
+                    <span class="text-[11px] font-bold text-white">Openings</span>
+                </button>
+                <button type="button" onclick="ArcaneTools.closeModal(); MatchArchive.openModal();" class="menu-option-card rounded-2xl p-2.5 flex flex-col items-center gap-1 text-center">
+                    <span class="material-symbols-rounded text-emerald-300 !text-xl">history_edu</span>
+                    <span class="text-[11px] font-bold text-white">Match Archive</span>
+                </button>
+            </div>
+
+            <!-- Gameplay & Visual Toggles -->
+            <div class="space-y-2">
+                <button type="button" id="tool-btn-sfai" onclick="StockfishAI.toggle()" class="w-full menu-option-card active rounded-xl p-2.5 flex items-center justify-between text-left">
+                    <div>
+                        <div class="text-xs font-bold text-white">Stockfish 10 Live AI</div>
+                        <div class="text-[10px] text-white/60">Calibrated Skill Level for AI &amp; Bot Ladder</div>
+                    </div>
+                    <span id="tool-lbl-sfai" class="text-[11px] font-bold text-emerald-300">On</span>
+                </button>
+
+                <button type="button" id="tool-btn-drag" onclick="DragDropController.toggle()" class="w-full menu-option-card active rounded-xl p-2.5 flex items-center justify-between text-left">
+                    <div>
+                        <div class="text-xs font-bold text-white">3D Piece Drag &amp; Drop</div>
+                        <div class="text-[10px] text-white/60">Slide pieces by touch or left-click</div>
+                    </div>
+                    <span id="tool-lbl-drag" class="text-[11px] font-bold text-emerald-300">On</span>
+                </button>
+
+                <button type="button" id="tool-btn-sight" onclick="ArcaneSight.toggle()" class="w-full menu-option-card rounded-xl p-2.5 flex items-center justify-between text-left">
+                    <div>
+                        <div class="text-xs font-bold text-white">Arcane Sight Threat Heatmap</div>
+                        <div class="text-[10px] text-white/60">Highlights hanging pieces &amp; square control</div>
+                    </div>
+                    <span id="tool-lbl-sight" class="text-[11px] font-bold text-white/60">Off</span>
+                </button>
+
+                <button type="button" id="tool-btn-veil" onclick="ShadowVeil.cycle()" class="w-full menu-option-card rounded-xl p-2.5 flex items-center justify-between text-left">
+                    <div>
+                        <div class="text-xs font-bold text-white">Shadow Veil (Fog / Blindfold)</div>
+                        <div class="text-[10px] text-white/60">Cycle: Off → Fog of War → Blindfold</div>
+                    </div>
+                    <span id="tool-lbl-veil" class="text-[11px] font-bold text-purple-300">Off</span>
+                </button>
+
+                <button type="button" id="tool-btn-voice" onclick="ArcaneVoice.toggleNarrator()" class="w-full menu-option-card rounded-xl p-2.5 flex items-center justify-between text-left">
+                    <div>
+                        <div class="text-xs font-bold text-white">Voice Narrator &amp; Commentary</div>
+                        <div class="text-[10px] text-white/60">Speak moves &amp; checks aloud</div>
+                    </div>
+                    <span id="tool-lbl-voice" class="text-[11px] font-bold text-white/60">Off</span>
+                </button>
+            </div>
+
+            <!-- Keyboard Move & PWA Install Row -->
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
+                <button type="button" onclick="ArcaneTools.closeModal(); AlgebraicInput.focus();" class="md3-btn md3-btn-tonal !h-9 !text-xs">
+                    <span class="material-symbols-rounded !text-sm text-amber-300">keyboard</span>
+                    <span>Type Move (/)</span>
+                </button>
+                <button type="button" id="btn-install-pwa" onclick="SanctuaryPWA.install()" class="md3-btn md3-btn-primary !h-9 !text-xs">
+                    <span class="material-symbols-rounded !text-sm">install_mobile</span>
+                    <span id="pwa-install-label">Install App</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ONLINE ROOM-CODE DUEL MODAL -->
+    <div id="online-duel-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="md3-surface rounded-3xl p-5 sm:p-6 max-w-md w-full border border-sky-400/40 shadow-2xl space-y-3.5 my-auto max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-sky-300">wifi_tethering</span>
+                    <h3 class="font-gothic text-base sm:text-lg font-bold text-white">Online Sanctuary Duel</h3>
+                </div>
+                <button type="button" onclick="OnlineDuel.closeModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:text-white"><span class="material-symbols-rounded !text-base">close</span></button>
+            </div>
+
+            <div id="online-status-banner" class="p-2.5 rounded-xl bg-black/40 border border-white/10 text-xs text-sky-200 flex items-center justify-between">
+                <span id="online-status-text">Offline — Create or Join a Room</span>
+                <button type="button" id="btn-online-disconnect" onclick="OnlineDuel.disconnect()" class="hidden px-2 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[10px] font-bold">Leave</button>
+            </div>
+
+            <!-- Same-Browser / Multi-Tab Instant Room -->
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-200">1. Quick Local / Multi-Tab Room</div>
+                <div class="flex gap-1.5">
+                    <input type="text" id="online-room-code-input" placeholder="Room Code (e.g. ARCANA)" maxlength="16" class="flex-1 h-9 px-3 rounded-xl bg-black/50 border border-white/15 text-xs text-white font-mono uppercase outline-none" />
+                    <button type="button" onclick="OnlineDuel.connectChannel('w')" class="md3-btn md3-btn-primary !h-9 !px-3 !text-xs">Host (W)</button>
+                    <button type="button" onclick="OnlineDuel.connectChannel('b')" class="md3-btn md3-btn-tonal !h-9 !px-3 !text-xs">Join (B)</button>
+                </div>
+            </div>
+
+            <!-- Cross-Device WebRTC P2P Room Code -->
+            <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-sky-200">2. Cross-Device WebRTC Duel Code</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="OnlineDuel.hostWebRTC()" class="md3-btn md3-btn-primary !h-8 !text-xs">Create Invite Code</button>
+                    <button type="button" onclick="OnlineDuel.joinWebRTC()" class="md3-btn md3-btn-tonal !h-8 !text-xs">Accept Invite Code</button>
+                </div>
+                <textarea id="online-rtc-signal-box" rows="3" placeholder="Invite / Response code appears here (paste friend's code and click Accept or Complete)..." class="w-full p-2 rounded-xl bg-black/50 border border-white/15 text-[10px] text-white font-mono outline-none resize-none"></textarea>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="OnlineDuel.copySignal()" class="md3-btn !h-8 !text-xs border border-white/15">Copy Code</button>
+                    <button type="button" onclick="OnlineDuel.completeWebRTC()" class="md3-btn !h-8 !text-xs border border-emerald-400/40 text-emerald-200">Complete Host Link</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OPENING REPERTOIRE TRAINER MODAL -->
+    <div id="opening-trainer-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="md3-surface rounded-3xl p-5 sm:p-6 max-w-md w-full border border-amber-400/40 shadow-2xl space-y-3 my-auto max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-amber-300">menu_book</span>
+                    <h3 class="font-gothic text-base sm:text-lg font-bold text-white">Opening Repertoire Drills</h3>
+                </div>
+                <button type="button" onclick="OpeningTrainer.closeModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:text-white"><span class="material-symbols-rounded !text-base">close</span></button>
+            </div>
+            <p class="text-xs text-white/65">Pick a classical line and play the book moves from memory:</p>
+            <div id="opening-trainer-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MULTI-MATCH CLOUD ARCHIVE MODAL -->
+    <div id="match-archive-modal" class="fixed inset-0 z-50 bg-black/75 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="md3-surface rounded-3xl p-5 sm:p-6 max-w-lg w-full border border-emerald-400/40 shadow-2xl space-y-3 my-auto max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-emerald-300">history_edu</span>
+                    <h3 class="font-gothic text-base sm:text-lg font-bold text-white">Cathedral Match Archive</h3>
+                </div>
+                <button type="button" onclick="MatchArchive.closeModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:text-white"><span class="material-symbols-rounded !text-base">close</span></button>
+            </div>
+            <div id="match-archive-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
         </div>
     </div>
 
@@ -2149,6 +2351,8 @@
                 }
             }
             updateUIStatus(); updateCapturedCounts();
+            if (typeof ShadowVeil !== 'undefined') ShadowVeil.apply();
+            if (typeof ArcaneSight !== 'undefined') ArcaneSight.apply();
         }
 
         function clearSelectionAndHighlights() {
@@ -2164,6 +2368,8 @@
                 else if (lastMoveSquares.includes(sq)) { mat.emissive.setHex(0x6d28d9); mat.emissiveIntensity = 0.32; }
                 else { mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
             }
+            if (typeof ArcaneSight !== 'undefined') ArcaneSight.apply();
+            if (typeof ShadowVeil !== 'undefined') ShadowVeil.apply();
         }
 
         function selectPieceOnSquare(sq) {
@@ -2198,9 +2404,16 @@
         function pieceName(t) { return ({ p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' })[t] || 'Piece'; }
 
         function executeMove(moveObj) {
-            if (MoveConfirm.enabled && !moveObj._confirmed && !moveObj.isPuzzleAutoReply && (gameMode === 'pvp' || chess.turn() === playerColor)) {
+            if (typeof OnlineDuel !== 'undefined' && OnlineDuel.isActive() && !moveObj._fromRemote && chess.turn() !== OnlineDuel.myColor) {
+                showToast(`Waiting for opponent (${OnlineDuel.myColor === 'w' ? 'Obsidian' : 'Marble'})...`);
+                return;
+            }
+            if (MoveConfirm.enabled && !moveObj._confirmed && !moveObj.isPuzzleAutoReply && !moveObj._fromRemote && (gameMode === 'pvp' || chess.turn() === playerColor)) {
                 MoveConfirm.stage(moveObj);
                 return;
+            }
+            if (typeof OpeningTrainer !== 'undefined' && OpeningTrainer.active && !moveObj._fromTrainer) {
+                if (!OpeningTrainer.validatePlayerMove(moveObj)) return;
             }
             clearOracleHintVisuals();
             isAnimating = true;
@@ -2208,6 +2421,9 @@
 
             const result = chess.move({ from: moveObj.from, to: moveObj.to, promotion: moveObj.promotion || 'q' });
             if (!result) { isAnimating = false; return; }
+            if (typeof OnlineDuel !== 'undefined' && OnlineDuel.isActive() && !moveObj._fromRemote) {
+                OnlineDuel.sendMove({ from: result.from, to: result.to, promotion: result.promotion || 'q' });
+            }
 
             lastMoveSquares = [result.from, result.to];
             const attacker = pieceObjects[result.from];
@@ -2432,12 +2648,15 @@
 
         // Serialized Stockfish evaluation strictly from SIDE-TO-MOVE's perspective (+ = side to move is winning)
         // Optional searchMovesUci evaluates a specific move from the exact same position & depth (eliminating horizon/tempo bias)
-        function evaluateSideToMoveWithStockfish(fen, depth = 11, movetimeMs = 1800, searchMovesUci = null) {
+        function evaluateSideToMoveWithStockfish(fen, depth = 11, movetimeMs = 1800, searchMovesUci = null, skillLevel = 20) {
             const runTask = async () => {
                 const engine = await getStockfishEngine();
                 if (!engine || !isSfReady) return null;
 
                 await syncStockfishReady(engine);
+                if (typeof skillLevel === 'number') {
+                    engine.postMessage(`setoption name Skill Level value ${Math.max(0, Math.min(20, Math.round(skillLevel)))}`);
+                }
 
                 return new Promise((resolve) => {
                     let sideScore = 0;
@@ -3037,6 +3256,12 @@
             OpeningExplorer.update();
             EvalBar.update();
             LiveMoveSheet.sync();
+            if (typeof ArcaneVoice !== 'undefined') ArcaneVoice.announceMove(result);
+            if (typeof ArcaneSight !== 'undefined') ArcaneSight.apply();
+            if (typeof ShadowVeil !== 'undefined') ShadowVeil.apply();
+            if (typeof OpeningTrainer !== 'undefined' && OpeningTrainer.active) {
+                OpeningTrainer.onMoveFinalized(result, anim.isTrainerAutoReply);
+            }
             if (MatchVariants.checkWinCondition(result)) return;
             if (result.promotion && result.promotion !== 'q') SanctuaryAchievements.unlock('underpromo');
             setTimeout(() => PremoveQueue.tryExecute(), 120);
@@ -3522,10 +3747,22 @@
         function makeWizardAIMove() {
             const aiColor = playerColor === 'w' ? 'b' : 'w';
             if (chess.game_over() || gameMode !== 'ai' || chess.turn() !== aiColor || isStartMenuOpen) return;
+            if ((typeof OnlineDuel !== 'undefined' && OnlineDuel.isActive()) || (typeof OpeningTrainer !== 'undefined' && OpeningTrainer.active)) return;
             if (isAnimating) {
                 setTimeout(makeWizardAIMove, 200);
                 return;
             }
+            if (typeof StockfishAI !== 'undefined' && StockfishAI.enabled && (typeof MatchVariants === 'undefined' || MatchVariants.current === 'standard') && (typeof ShadowVeil === 'undefined' || ShadowVeil.mode === 'off')) {
+                StockfishAI.chooseAndMove(aiColor).then(usedSf => {
+                    if (!usedSf) makeFallbackAIMove(aiColor);
+                });
+                return;
+            }
+            makeFallbackAIMove(aiColor);
+        }
+
+        function makeFallbackAIMove(aiColor) {
+            if (chess.game_over() || gameMode !== 'ai' || chess.turn() !== aiColor || isStartMenuOpen) return;
             const moves = chess.moves({ verbose: true });
             if (!moves.length) return;
             const isMax = aiColor === 'w';
@@ -3542,7 +3779,7 @@
                     const personalityAdj = (typeof AIPersonality !== 'undefined' ? AIPersonality.bonusForMove(m) : 0) * (isMax ? 1 : -1);
                     const finalS = s + personalityAdj;
                     chess.undo();
-                    if (isMax ? s > best : s < best) { best = s; chosen = m; }
+                    if (isMax ? finalS > best : finalS < best) { best = finalS; chosen = m; }
                 }
             }
             executeMove({ from: chosen.from, to: chosen.to, promotion: chosen.promotion || 'q' });
@@ -3566,25 +3803,65 @@
 
         let isPointerDown = false, pointerMoved = false, downPos = { x: 0, y: 0 }, prevPos = { x: 0, y: 0 };
         const raycaster = new THREE.Raycaster(), pointerNDC = new THREE.Vector2();
+        const activeTouchPointers = new Map();
+        let lastPinchDist = null;
 
         renderer.domElement.addEventListener('pointerdown', e => {
+            activeTouchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (activeTouchPointers.size === 2) {
+                const pts = Array.from(activeTouchPointers.values());
+                lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                if (typeof DragDropController !== 'undefined') DragDropController.cancel();
+                return;
+            }
             isPointerDown = true; pointerMoved = false; downPos = { x: e.clientX, y: e.clientY }; prevPos = { x: e.clientX, y: e.clientY };
             // Fire instant haptic feedback on touch-down instead of waiting for pointer-up
             if (e.target === renderer.domElement && !isStartMenuOpen && !chess.game_over()) {
                 sound.playTactile();
+                if (e.button === 0 && typeof DragDropController !== 'undefined') {
+                    DragDropController.tryGrab(e.clientX, e.clientY);
+                }
             }
         });
         window.addEventListener('pointermove', e => {
+            if (activeTouchPointers.has(e.pointerId)) {
+                activeTouchPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            }
+            if (activeTouchPointers.size === 2) {
+                const pts = Array.from(activeTouchPointers.values());
+                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                if (lastPinchDist !== null) {
+                    spherical.targetRadius = Math.max(7.2, Math.min(20.0, spherical.targetRadius - (dist - lastPinchDist) * 0.025));
+                }
+                lastPinchDist = dist;
+                return;
+            }
             if (!isPointerDown) return;
             if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) pointerMoved = true;
+            if (typeof DragDropController !== 'undefined' && DragDropController.isDragging()) {
+                DragDropController.moveTo(e.clientX, e.clientY, pointerMoved);
+                return;
+            }
             spherical.targetTheta -= (e.clientX - prevPos.x) * 0.007;
             spherical.targetPhi = Math.max(0.06, Math.min(Math.PI / 2.2, spherical.targetPhi - (e.clientY - prevPos.y) * 0.006));
             prevPos = { x: e.clientX, y: e.clientY };
         });
         window.addEventListener('pointerup', e => {
+            activeTouchPointers.delete(e.pointerId);
+            if (activeTouchPointers.size < 2) lastPinchDist = null;
             if (!isPointerDown) return;
             isPointerDown = false;
+            if (typeof DragDropController !== 'undefined' && DragDropController.isDragging()) {
+                const handled = DragDropController.drop(e.clientX, e.clientY, pointerMoved);
+                if (handled) return;
+            }
             if (!pointerMoved && e.target === renderer.domElement) handleCanvasClick(e.clientX, e.clientY);
+        });
+        window.addEventListener('pointercancel', e => {
+            activeTouchPointers.delete(e.pointerId);
+            lastPinchDist = null;
+            isPointerDown = false;
+            if (typeof DragDropController !== 'undefined') DragDropController.cancel();
         });
         renderer.domElement.addEventListener('wheel', e => {
             e.preventDefault();
@@ -4193,10 +4470,19 @@
 
             try {
                 if (isOver && movesVerbose.length > 0) {
-                    localStorage.setItem(CLOUD_PREV_GAME_KEY, jsonStr);
+                    if (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.trustedStorageSet) {
+                        ArcaneSecurity.trustedStorageSet(CLOUD_PREV_GAME_KEY, jsonStr);
+                    } else {
+                        localStorage.setItem(CLOUD_PREV_GAME_KEY, jsonStr);
+                    }
                     localStorage.removeItem(CLOUD_ACTIVE_KEY);
+                    if (typeof MatchArchive !== 'undefined') MatchArchive.recordMatch(payload);
                 } else {
-                    localStorage.setItem(CLOUD_ACTIVE_KEY, jsonStr);
+                    if (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.trustedStorageSet) {
+                        ArcaneSecurity.trustedStorageSet(CLOUD_ACTIVE_KEY, jsonStr);
+                    } else {
+                        localStorage.setItem(CLOUD_ACTIVE_KEY, jsonStr);
+                    }
                 }
             } catch (e) {}
 
@@ -4536,7 +4822,8 @@
         let lastMenuRenderMs = 0;
         const FULLSCREEN_MODAL_IDS = [
             'board-editor-modal', 'auth-modal', 'dev-dashboard-modal',
-            'endgame-drills-modal', 'achievements-modal', 'bot-ladder-modal', 'player-stats-modal'
+            'endgame-drills-modal', 'achievements-modal', 'bot-ladder-modal', 'player-stats-modal',
+            'arcane-tools-modal', 'online-duel-modal', 'opening-trainer-modal', 'match-archive-modal'
         ];
 
         function isFullScreenModalOpen() {
@@ -6381,7 +6668,7 @@
                 const lbl = document.getElementById('zen-mode-label');
                 if (lbl) lbl.textContent = this.active ? 'On (Minimal UI)' : 'Off (Full HUD)';
 
-                const ids = ['top-hud-bar', 'bottom-dock-nav', 'eval-bar-container', 'sanctuary-match-bar', 'live-movesheet-wrapper', 'in-game-help-container'];
+                const ids = ['top-hud-bar', 'bottom-dock-nav', 'eval-bar-container', 'sanctuary-match-bar', 'live-movesheet-wrapper', 'in-game-help-container', 'in-game-tools-container'];
                 ids.forEach(id => {
                     const el = document.getElementById(id);
                     if (el) el.style.visibility = this.active ? 'hidden' : '';
@@ -6535,6 +6822,940 @@
                 document.getElementById('game-over-modal')?.classList.replace('hidden', 'flex');
             }
         };
+
+        // =========================================================================
+        // CHESS WIZ — EXPANSION V4 (STOCKFISH AI, ONLINE DUEL, DRAG-DROP, ARCHIVE,
+        // ARCANE SIGHT, SHADOW VEIL, OPENING TRAINER, VOICE, ALGEBRAIC INPUT, PWA)
+        // =========================================================================
+
+        // --- 1. ARCANE TOOLS HUB ---
+        const ArcaneTools = {
+            openModal() {
+                this.syncUI();
+                document.getElementById('arcane-tools-modal')?.classList.replace('hidden', 'flex');
+                sound.playSelect();
+            },
+            closeModal() {
+                document.getElementById('arcane-tools-modal')?.classList.replace('flex', 'hidden');
+            },
+            syncUI() {
+                const setRow = (btnId, lblId, on, labelOn = 'On', labelOff = 'Off') => {
+                    document.getElementById(btnId)?.classList.toggle('active', on);
+                    const lbl = document.getElementById(lblId);
+                    if (lbl) {
+                        lbl.textContent = on ? labelOn : labelOff;
+                        lbl.className = `text-[11px] font-bold ${on ? 'text-emerald-300' : 'text-white/60'}`;
+                    }
+                };
+                setRow('tool-btn-sfai', 'tool-lbl-sfai', StockfishAI.enabled);
+                setRow('tool-btn-drag', 'tool-lbl-drag', DragDropController.enabled);
+                setRow('tool-btn-sight', 'tool-lbl-sight', ArcaneSight.enabled);
+                setRow('tool-btn-voice', 'tool-lbl-voice', ArcaneVoice.narratorEnabled);
+
+                const veilLabels = { off: 'Off', fog_of_war: 'Fog of War', blindfold: 'Blindfold' };
+                document.getElementById('tool-btn-veil')?.classList.toggle('active', ShadowVeil.mode !== 'off');
+                const vLbl = document.getElementById('tool-lbl-veil');
+                if (vLbl) vLbl.textContent = veilLabels[ShadowVeil.mode] || 'Off';
+            }
+        };
+
+        // --- 2. STOCKFISH-POWERED LIVE AI & BOT LADDER ---
+        const StockfishAI = {
+            enabled: true,
+            thinking: false,
+            toggle() {
+                this.enabled = !this.enabled;
+                ArcaneTools.syncUI();
+                sound.playSelect();
+                showToast(`Stockfish Live AI: ${this.enabled ? 'On' : 'Local Minimax'}`);
+            },
+            getProfile() {
+                const botProfiles = {
+                    pip:      { skill: 1,  depth: 3,  movetime: 250 },
+                    lyra:     { skill: 5,  depth: 6,  movetime: 450 },
+                    thorne:   { skill: 11, depth: 8,  movetime: 650 },
+                    ignis:    { skill: 15, depth: 10, movetime: 900 },
+                    valerius: { skill: 20, depth: 12, movetime: 1200 }
+                };
+                if (typeof BotLadder !== 'undefined' && BotLadder.activeBotId && botProfiles[BotLadder.activeBotId]) {
+                    return botProfiles[BotLadder.activeBotId];
+                }
+                if (aiDifficulty === 'apprentice') return { skill: 1, depth: 3, movetime: 250 };
+                if (aiDifficulty === 'archmage') return { skill: 17, depth: 11, movetime: 1000 };
+                return { skill: 8, depth: 7, movetime: 550 };
+            },
+            async chooseAndMove(aiColor) {
+                if (this.thinking) return true;
+                this.thinking = true;
+                try {
+                    const prof = this.getProfile();
+                    const res = await evaluateSideToMoveWithStockfish(chess.fen(), prof.depth, prof.movetime, null, prof.skill);
+                    if (chess.game_over() || gameMode !== 'ai' || chess.turn() !== aiColor || isStartMenuOpen) return true;
+                    if (!res || !res.bestMoveUci) return false;
+                    const mv = uciToMoveObj(chess, res.bestMoveUci);
+                    if (!mv) return false;
+                    executeMove({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' });
+                    return true;
+                } catch (e) {
+                    return false;
+                } finally {
+                    this.thinking = false;
+                }
+            }
+        };
+
+        // --- 3. ONLINE ROOM-CODE MULTIPLAYER (BROADCAST CHANNEL + SERVERLESS WEBRTC P2P) ---
+        const OnlineDuel = {
+            channel: null,
+            pc: null,
+            dc: null,
+            roomCode: '',
+            myColor: 'w',
+            connected: false,
+
+            isActive() { return this.connected && gameMode === 'pvp'; },
+            openModal() {
+                document.getElementById('online-duel-modal')?.classList.replace('hidden', 'flex');
+                this.syncBanner();
+            },
+            closeModal() {
+                document.getElementById('online-duel-modal')?.classList.replace('flex', 'hidden');
+            },
+            syncBanner() {
+                const st = document.getElementById('online-status-text');
+                const btn = document.getElementById('btn-online-disconnect');
+                if (st) {
+                    st.textContent = this.connected
+                        ? `Connected (${this.roomCode || 'WebRTC P2P'}) • Playing ${this.myColor === 'w' ? 'Marble (White)' : 'Obsidian (Black)'}`
+                        : 'Offline — Create or Join a Room';
+                }
+                btn?.classList.toggle('hidden', !this.connected);
+            },
+            startOnlineMatch(color, label) {
+                this.connected = true;
+                this.myColor = color;
+                gameMode = 'pvp';
+                playerColor = color;
+                if (typeof isStartPuzzlesOpen !== 'undefined') isStartPuzzlesOpen = false;
+                if (typeof OpeningTrainer !== 'undefined') OpeningTrainer.stop?.();
+                this.syncBanner();
+                this.closeModal();
+                if (isStartMenuOpen) closeStartMenu(true);
+                else restartMatchWithAnimation();
+                boardSideAzimuth = color === 'b' ? Math.PI : 0;
+                applyCameraPreset(currentPresetIdx);
+                const flipLbl = document.getElementById('flip-label');
+                if (flipLbl) flipLbl.textContent = `Side: ${color === 'w' ? 'White' : 'Black'}`;
+                showToast(`⚔️ Online Duel Live (${label}) — You are ${color === 'w' ? 'White' : 'Black'}`);
+            },
+            connectChannel(color) {
+                const raw = (document.getElementById('online-room-code-input')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+                if (!raw) { showToast('Enter a room code first (e.g. ARCANA)'); return; }
+                this.disconnect(true);
+                this.roomCode = raw;
+                if (typeof BroadcastChannel === 'undefined') {
+                    showToast('BroadcastChannel unsupported; use WebRTC Duel Code below.');
+                    return;
+                }
+                this.channel = new BroadcastChannel(`chess_wiz_duel_${raw}`);
+                this.channel.onmessage = (ev) => this.handleMessage(ev.data);
+                this.channel.postMessage({ type: 'JOINED', color });
+                this.startOnlineMatch(color, `Room ${raw}`);
+            },
+            async hostWebRTC() {
+                this.disconnect(true);
+                try {
+                    this.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+                    this.dc = this.pc.createDataChannel('chess-wiz');
+                    this.bindDataChannel(this.dc, 'w');
+                    const offer = await this.pc.createOffer();
+                    await this.pc.setLocalDescription(offer);
+                    await this.waitForIce(this.pc);
+                    const box = document.getElementById('online-rtc-signal-box');
+                    if (box) box.value = btoa(unescape(encodeURIComponent(JSON.stringify(this.pc.localDescription))));
+                    showToast('Invite Code ready! Copy & send it to your opponent.');
+                } catch (e) {
+                    showToast('WebRTC unavailable on this browser/network.');
+                }
+            },
+            async joinWebRTC() {
+                const raw = (document.getElementById('online-rtc-signal-box')?.value || '').trim();
+                if (!raw) { showToast('Paste your friend\'s Invite Code first!'); return; }
+                this.disconnect(true);
+                try {
+                    const desc = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                    this.pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+                    this.pc.ondatachannel = (ev) => {
+                        this.dc = ev.channel;
+                        this.bindDataChannel(this.dc, 'b');
+                    };
+                    await this.pc.setRemoteDescription(desc);
+                    const answer = await this.pc.createAnswer();
+                    await this.pc.setLocalDescription(answer);
+                    await this.waitForIce(this.pc);
+                    const box = document.getElementById('online-rtc-signal-box');
+                    if (box) box.value = btoa(unescape(encodeURIComponent(JSON.stringify(this.pc.localDescription))));
+                    showToast('Response Code ready! Copy & send it back to Host.');
+                } catch (e) {
+                    showToast('Invalid Invite Code.');
+                }
+            },
+            async completeWebRTC() {
+                const raw = (document.getElementById('online-rtc-signal-box')?.value || '').trim();
+                if (!this.pc || !raw) { showToast('Create an Invite Code first, then paste the Response Code.'); return; }
+                try {
+                    const desc = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                    await this.pc.setRemoteDescription(desc);
+                    showToast('Connecting peer-to-peer...');
+                } catch (e) {
+                    showToast('Invalid Response Code.');
+                }
+            },
+            waitForIce(pc) {
+                return new Promise((resolve) => {
+                    if (pc.iceGatheringState === 'complete') { resolve(); return; }
+                    const timer = setTimeout(resolve, 2500);
+                    pc.onicegatheringstatechange = () => {
+                        if (pc.iceGatheringState === 'complete') { clearTimeout(timer); resolve(); }
+                    };
+                });
+            },
+            bindDataChannel(dc, color) {
+                dc.onopen = () => this.startOnlineMatch(color, 'WebRTC P2P');
+                dc.onmessage = (ev) => {
+                    try { this.handleMessage(JSON.parse(ev.data)); } catch (e) {}
+                };
+                dc.onclose = () => {
+                    if (this.connected) {
+                        this.connected = false;
+                        this.syncBanner();
+                        showToast('Opponent disconnected from Online Duel.');
+                    }
+                };
+            },
+            copySignal() {
+                const box = document.getElementById('online-rtc-signal-box');
+                if (!box || !box.value.trim()) { showToast('Nothing to copy yet.'); return; }
+                navigator.clipboard?.writeText(box.value.trim()).then(() => showToast('Duel code copied!')).catch(() => box.select());
+            },
+            sendMove(mv) {
+                const msg = { type: 'MOVE', from: mv.from, to: mv.to, promotion: mv.promotion || 'q' };
+                try { this.channel?.postMessage(msg); } catch (e) {}
+                try { if (this.dc && this.dc.readyState === 'open') this.dc.send(JSON.stringify(msg)); } catch (e) {}
+            },
+            handleMessage(msg) {
+                if (!msg || typeof msg !== 'object') return;
+                if (msg.type === 'MOVE' && msg.from && msg.to) {
+                    if (chess.turn() !== this.myColor && !chess.game_over()) {
+                        executeMove({ from: msg.from, to: msg.to, promotion: msg.promotion || 'q', _fromRemote: true });
+                    }
+                } else if (msg.type === 'JOINED') {
+                    showToast('Opponent joined the Sanctuary Room!');
+                }
+            },
+            disconnect(silent = false) {
+                this.connected = false;
+                this.roomCode = '';
+                try { this.channel?.close(); } catch (e) {}
+                try { this.dc?.close(); } catch (e) {}
+                try { this.pc?.close(); } catch (e) {}
+                this.channel = null; this.dc = null; this.pc = null;
+                this.syncBanner();
+                if (!silent) showToast('Left Online Sanctuary Duel.');
+            }
+        };
+
+        // --- 4. 3D PIECE DRAG-AND-DROP (LEFT-CLICK & MOBILE TOUCH) ---
+        const DragDropController = {
+            enabled: true,
+            grabbedSq: null,
+            activeDrag: false,
+            dragPlane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.45),
+            hitPoint: new THREE.Vector3(),
+
+            toggle() {
+                this.enabled = !this.enabled;
+                this.cancel();
+                ArcaneTools.syncUI();
+                sound.playSelect();
+                showToast(`3D Drag & Drop: ${this.enabled ? 'On' : 'Off'}`);
+            },
+            isDragging() { return Boolean(this.grabbedSq); },
+            tryGrab(cx, cy) {
+                if (!this.enabled || isAnimating || isStartMenuOpen || chess.game_over()) return false;
+                if (gameMode === 'ai' && chess.turn() !== playerColor) return false;
+                if (typeof OnlineDuel !== 'undefined' && OnlineDuel.isActive() && chess.turn() !== OnlineDuel.myColor) return false;
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerNDC.x = ((cx - rect.left) / rect.width) * 2 - 1;
+                pointerNDC.y = -((cy - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointerNDC, camera);
+
+                const interactables = [];
+                Object.values(pieceObjects).forEach(p => {
+                    if (p.color === chess.turn() && p.mesh.visible) {
+                        p.mesh.traverse(ch => { if (ch.isMesh) { ch.userData.parentSquare = p.square; interactables.push(ch); } });
+                    }
+                });
+                const hits = raycaster.intersectObjects(interactables, false);
+                const hitSq = hits[0]?.object?.userData?.parentSquare;
+                if (!hitSq) return false;
+
+                this.grabbedSq = hitSq;
+                this.activeDrag = false;
+                selectPieceOnSquare(hitSq);
+                return true;
+            },
+            moveTo(cx, cy, movedPastThreshold) {
+                if (!this.grabbedSq) return;
+                const piece = pieceObjects[this.grabbedSq];
+                if (!piece) { this.cancel(); return; }
+                if (!movedPastThreshold) return;
+                this.activeDrag = true;
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerNDC.x = ((cx - rect.left) / rect.width) * 2 - 1;
+                pointerNDC.y = -((cy - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointerNDC, camera);
+
+                if (raycaster.ray.intersectPlane(this.dragPlane, this.hitPoint)) {
+                    piece.mesh.position.x = Math.max(-5.2, Math.min(5.2, this.hitPoint.x));
+                    piece.mesh.position.z = Math.max(-5.2, Math.min(5.2, this.hitPoint.z));
+                    piece.mesh.position.y = 0.55;
+                }
+            },
+            drop(cx, cy, movedPastThreshold) {
+                if (!this.grabbedSq) return false;
+                const fromSq = this.grabbedSq;
+                const wasActiveDrag = this.activeDrag || movedPastThreshold;
+                const piece = pieceObjects[fromSq];
+                this.grabbedSq = null;
+                this.activeDrag = false;
+
+                if (!wasActiveDrag) {
+                    if (piece) piece.mesh.position.copy(piece.basePos);
+                    return true; // Already selected on pointerdown
+                }
+
+                const rect = renderer.domElement.getBoundingClientRect();
+                pointerNDC.x = ((cx - rect.left) / rect.width) * 2 - 1;
+                pointerNDC.y = -((cy - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointerNDC, camera);
+
+                const targets = legalMovesForSelected.map(m => highlightMeshes[m.to]?.target).filter(Boolean);
+                const hits = raycaster.intersectObjects([...targets, ...Object.values(squareMeshes)], false);
+                const targetSq = hits[0]?.object?.userData?.square;
+                const match = targetSq && legalMovesForSelected.find(m => m.to === targetSq);
+
+                if (piece) piece.mesh.position.copy(piece.basePos);
+                if (match) {
+                    if (match.flags.includes('p')) {
+                        pendingPromotionMove = { from: fromSq, to: targetSq };
+                        document.getElementById('promotion-modal').classList.remove('hidden');
+                        document.getElementById('promotion-modal').classList.add('flex');
+                        return true;
+                    }
+                    executeMove({ from: fromSq, to: targetSq });
+                }
+                return true;
+            },
+            cancel() {
+                if (this.grabbedSq && pieceObjects[this.grabbedSq]) {
+                    const p = pieceObjects[this.grabbedSq];
+                    p.mesh.position.copy(p.basePos);
+                }
+                this.grabbedSq = null;
+                this.activeDrag = false;
+            }
+        };
+
+        // --- 5. MULTI-MATCH CLOUD ARCHIVE ---
+        const MatchArchive = {
+            KEY: 'chess_wiz_match_archive',
+            load() {
+                const raw = localStorage.getItem(this.KEY) || '[]';
+                try {
+                    const arr = JSON.parse(raw);
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) { return []; }
+            },
+            saveList(list) {
+                const str = JSON.stringify(list.slice(0, 20));
+                if (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.trustedStorageSet) {
+                    ArcaneSecurity.trustedStorageSet(this.KEY, str);
+                } else {
+                    localStorage.setItem(this.KEY, str);
+                }
+            },
+            recordMatch(payload) {
+                if (!payload || !payload.pgn || !Array.isArray(payload.historyVerbose) || !payload.historyVerbose.length) return;
+                const list = this.load();
+                const first = list[0];
+                if (first && first.pgn === payload.pgn) return; // Avoid duplicates
+
+                let resultLabel = 'Completed';
+                if (chess.in_checkmate()) {
+                    const winner = chess.turn() === 'w' ? 'Obsidian (B)' : 'Marble (W)';
+                    resultLabel = `${winner} Mate`;
+                } else if (chess.in_draw()) {
+                    resultLabel = 'Draw';
+                }
+                list.unshift({
+                    id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                    savedAt: payload.savedAt || new Date().toISOString(),
+                    gameMode: payload.gameMode || 'ai',
+                    aiDifficulty: payload.aiDifficulty || 'scholar',
+                    movesCount: payload.historyVerbose.length,
+                    resultLabel,
+                    pgn: payload.pgn,
+                    historyVerbose: payload.historyVerbose
+                });
+                this.saveList(list);
+            },
+            openModal() {
+                this.render();
+                document.getElementById('match-archive-modal')?.classList.replace('hidden', 'flex');
+            },
+            closeModal() {
+                document.getElementById('match-archive-modal')?.classList.replace('flex', 'hidden');
+            },
+            analyseEntry(id) {
+                const item = this.load().find(x => x.id === id);
+                if (!item) return;
+                this.closeModal();
+                openStartMenu();
+                resetStartMenuSubpanels();
+                isStartAnalyseOpen = true;
+                document.getElementById('start-menu-main-view').classList.add('hidden');
+                document.getElementById('start-menu-analyse-view').classList.remove('hidden');
+                document.getElementById('start-analyse-icon').textContent = 'arrow_back';
+                document.getElementById('start-analyse-label').textContent = 'Back';
+                const lbl = document.getElementById('start-analyse-source-label');
+                if (lbl) lbl.textContent = `Archive: ${item.resultLabel} (${item.movesCount} plies)`;
+                runMoveAnalysisIntoContainers(item.historyVerbose, 'start-analysis-list', 'start-analysis-summary-badges');
+            },
+            deleteEntry(id) {
+                const next = this.load().filter(x => x.id !== id);
+                this.saveList(next);
+                this.render();
+            },
+            render() {
+                const box = document.getElementById('match-archive-list');
+                if (!box) return;
+                const list = this.load();
+                box.replaceChildren();
+                if (!list.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-xs text-white/55 py-6 text-center';
+                    empty.textContent = 'No completed matches archived yet. Finish a match to archive it automatically!';
+                    box.appendChild(empty);
+                    return;
+                }
+                list.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'p-3 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between gap-2';
+                    const info = document.createElement('div');
+                    info.className = 'min-w-0';
+                    const title = document.createElement('div');
+                    title.className = 'text-xs font-bold text-white truncate';
+                    title.textContent = `${item.resultLabel} • ${item.movesCount} plies`;
+                    const sub = document.createElement('div');
+                    sub.className = 'text-[10px] text-white/55 truncate';
+                    sub.textContent = `${item.gameMode.toUpperCase()} (${item.aiDifficulty}) • ${new Date(item.savedAt).toLocaleString()}`;
+                    info.append(title, sub);
+
+                    const acts = document.createElement('div');
+                    acts.className = 'flex items-center gap-1.5 shrink-0';
+                    const btnA = document.createElement('button');
+                    btnA.type = 'button';
+                    btnA.className = 'px-2.5 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/35 text-sky-200 text-[11px] font-bold';
+                    btnA.textContent = 'Analyse';
+                    btnA.addEventListener('click', () => this.analyseEntry(item.id));
+                    const btnD = document.createElement('button');
+                    btnD.type = 'button';
+                    btnD.className = 'px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 text-[11px] font-bold';
+                    btnD.textContent = '✕';
+                    btnD.addEventListener('click', () => this.deleteEntry(item.id));
+                    acts.append(btnA, btnD);
+                    row.append(info, acts);
+                    box.appendChild(row);
+                });
+            }
+        };
+
+        // --- 6. "ARCANE SIGHT" THREAT & SQUARE-CONTROL HEATMAP ---
+        const ArcaneSight = {
+            enabled: false,
+            toggle() {
+                this.enabled = !this.enabled;
+                ArcaneTools.syncUI();
+                clearSelectionAndHighlights();
+                sound.playSelect();
+                showToast(`Arcane Sight Heatmap: ${this.enabled ? 'On' : 'Off'}`);
+            },
+            computeAttackCounts() {
+                const b = chess.board();
+                const files = ['a','b','c','d','e','f','g','h'];
+                const atk = { w: {}, b: {} };
+                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                    const sq = files[c] + (8 - r);
+                    atk.w[sq] = 0; atk.b[sq] = 0;
+                }
+                const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+                const addAtk = (col, r, c) => { if (inB(r, c)) atk[col][files[c] + (8 - r)]++; };
+                const knightD = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                const diagD = [[-1,-1],[-1,1],[1,-1],[1,1]];
+                const orthoD = [[-1,0],[1,0],[0,-1],[0,1]];
+
+                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                    const p = b[r][c];
+                    if (!p) continue;
+                    const col = p.color;
+                    if (p.type === 'p') {
+                        const dir = col === 'w' ? -1 : 1;
+                        addAtk(col, r + dir, c - 1);
+                        addAtk(col, r + dir, c + 1);
+                    } else if (p.type === 'n') {
+                        knightD.forEach(([dr, dc]) => addAtk(col, r + dr, c + dc));
+                    } else if (p.type === 'k') {
+                        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) addAtk(col, r + dr, c + dc);
+                    } else {
+                        const dirs = p.type === 'b' ? diagD : (p.type === 'r' ? orthoD : [...diagD, ...orthoD]);
+                        for (const [dr, dc] of dirs) {
+                            let nr = r + dr, nc = c + dc;
+                            while (inB(nr, nc)) {
+                                addAtk(col, nr, nc);
+                                if (b[nr][nc]) break;
+                                nr += dr; nc += dc;
+                            }
+                        }
+                    }
+                }
+                return atk;
+            },
+            apply() {
+                if (!this.enabled || isStartMenuOpen) return;
+                const atk = this.computeAttackCounts();
+                for (const sq in squareMeshes) {
+                    if (sq === selectedSquare) continue;
+                    const mat = squareMeshes[sq].material;
+                    const pc = chess.get(sq);
+                    const wA = atk.w[sq] || 0;
+                    const bA = atk.b[sq] || 0;
+                    if (pc && pc.type !== 'k') {
+                        const enemyAtk = pc.color === 'w' ? bA : wA;
+                        const allyDef = pc.color === 'w' ? wA : bA;
+                        if (enemyAtk > allyDef) {
+                            mat.emissive.setHex(0xe11d48);
+                            mat.emissiveIntensity = 0.58;
+                            continue;
+                        }
+                    }
+                    if (!lastMoveSquares.includes(sq)) {
+                        if (wA > 0 && bA > 0) {
+                            mat.emissive.setHex(0xf59e0b);
+                            mat.emissiveIntensity = 0.22;
+                        } else if (wA > bA && wA >= 2) {
+                            mat.emissive.setHex(0x38bdf8);
+                            mat.emissiveIntensity = 0.16;
+                        } else if (bA > wA && bA >= 2) {
+                            mat.emissive.setHex(0x8b5cf6);
+                            mat.emissiveIntensity = 0.18;
+                        }
+                    }
+                }
+            }
+        };
+
+        // --- 7. SHADOW VEIL (FOG OF WAR & BLINDFOLD MODE) ---
+        const ShadowVeil = {
+            mode: 'off', // 'off' | 'fog_of_war' | 'blindfold'
+            cycle() {
+                const order = ['off', 'fog_of_war', 'blindfold'];
+                this.mode = order[(order.indexOf(this.mode) + 1) % order.length];
+                ArcaneTools.syncUI();
+                clearSelectionAndHighlights();
+                sound.playSelect();
+                const names = { off: 'Off', fog_of_war: 'Fog of War (Shadow Veil)', blindfold: 'Blindfold Mode' };
+                showToast(`Shadow Veil: ${names[this.mode]}`);
+            },
+            getVisibleSquares(viewerColor = chess.turn()) {
+                const vis = new Set();
+                const board = chess.board();
+                const files = ['a','b','c','d','e','f','g','h'];
+                const inB = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+                const knightD = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                const diagD = [[-1,-1],[-1,1],[1,-1],[1,1]];
+                const orthoD = [[-1,0],[1,0],[0,-1],[0,1]];
+
+                for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+                    const p = board[r][c];
+                    if (!p || p.color !== viewerColor) continue;
+                    vis.add(files[c] + (8 - r));
+                    if (p.type === 'p') {
+                        const dir = viewerColor === 'w' ? -1 : 1;
+                        if (inB(r + dir, c) && !board[r + dir][c]) {
+                            vis.add(files[c] + (8 - (r + dir)));
+                            const startR = viewerColor === 'w' ? 6 : 1;
+                            if (r === startR && inB(r + dir * 2, c) && !board[r + dir * 2][c]) {
+                                vis.add(files[c] + (8 - (r + dir * 2)));
+                            }
+                        }
+                        if (inB(r + dir, c - 1)) vis.add(files[c - 1] + (8 - (r + dir)));
+                        if (inB(r + dir, c + 1)) vis.add(files[c + 1] + (8 - (r + dir)));
+                    } else if (p.type === 'n') {
+                        knightD.forEach(([dr, dc]) => { if (inB(r + dr, c + dc)) vis.add(files[c + dc] + (8 - (r + dr))); });
+                    } else if (p.type === 'k') {
+                        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && inB(r + dr, c + dc)) vis.add(files[c + dc] + (8 - (r + dr)));
+                    } else {
+                        const dirs = p.type === 'b' ? diagD : (p.type === 'r' ? orthoD : [...diagD, ...orthoD]);
+                        for (const [dr, dc] of dirs) {
+                            let nr = r + dr, nc = c + dc;
+                            while (inB(nr, nc)) {
+                                vis.add(files[nc] + (8 - nr));
+                                if (board[nr][nc]) break;
+                                nr += dr; nc += dc;
+                            }
+                        }
+                    }
+                }
+                return vis;
+            },
+            apply() {
+                if (typeof pieceGroup === 'undefined') return;
+                if (this.mode === 'off' || chess.game_over() || isStartMenuOpen) {
+                    pieceGroup.visible = true;
+                    for (const sq in pieceObjects) pieceObjects[sq].mesh.visible = true;
+                    return;
+                }
+                if (this.mode === 'blindfold') {
+                    pieceGroup.visible = false;
+                    return;
+                }
+                pieceGroup.visible = true;
+                const viewer = (gameMode === 'ai') ? playerColor : (OnlineDuel.isActive() ? OnlineDuel.myColor : chess.turn());
+                const vis = this.getVisibleSquares(viewer);
+                for (const sq in pieceObjects) {
+                    pieceObjects[sq].mesh.visible = vis.has(sq);
+                }
+                for (const sq in squareMeshes) {
+                    if (!vis.has(sq) && sq !== selectedSquare && !lastMoveSquares.includes(sq)) {
+                        squareMeshes[sq].material.emissive.setHex(0x030206);
+                        squareMeshes[sq].material.emissiveIntensity = 0.85;
+                    }
+                }
+            }
+        };
+
+        // --- 8. OPENING REPERTOIRE TRAINER ---
+        const OpeningTrainer = {
+            active: false,
+            line: null,
+            stepIdx: 0,
+            mistakes: 0,
+            repertoire: [
+                { id: 'italian', name: 'Italian Game (Giuoco Piano)', side: 'w', moves: ['e4','e5','Nf3','Nc6','Bc4','Bc5','c3','Nf6','d3'] },
+                { id: 'ruy', name: 'Ruy Lopez (Morphy Defense)', side: 'w', moves: ['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O'] },
+                { id: 'sicilian', name: 'Sicilian Defense (Open)', side: 'b', moves: ['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6','Nc3','a6'] },
+                { id: 'qgd', name: "Queen's Gambit Declined", side: 'w', moves: ['d4','d5','c4','e6','Nc3','Nf6','Bg5','Be7','e3'] },
+                { id: 'french', name: 'French Defense (Advance)', side: 'b', moves: ['e4','e6','d4','d5','e5','c5','c3','Nc6','Nf3'] },
+                { id: 'caro', name: 'Caro-Kann Defense', side: 'b', moves: ['e4','c6','d4','d5','Nc3','dxe4','Nxe4','Bf5'] },
+                { id: 'london', name: 'London System', side: 'w', moves: ['d4','d5','Bf4','Nf6','e3','c5','c3','Nc6','Nd2'] },
+                { id: 'kid', name: "King's Indian Defense", side: 'b', moves: ['d4','Nf6','c4','g6','Nc3','Bg7','e4','d6','Nf3','O-O'] }
+            ],
+            openModal() {
+                const list = document.getElementById('opening-trainer-list');
+                if (list) {
+                    list.replaceChildren();
+                    this.repertoire.forEach(op => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'w-full menu-option-card rounded-2xl p-3 text-left flex items-center justify-between gap-2';
+                        const left = document.createElement('div');
+                        const t = document.createElement('div');
+                        t.className = 'text-xs font-bold text-white';
+                        t.textContent = `${op.side === 'w' ? '⬜' : '⬛'} ${op.name}`;
+                        const s = document.createElement('div');
+                        s.className = 'text-[10px] text-white/60 font-mono mt-0.5';
+                        s.textContent = op.moves.join(' ');
+                        left.append(t, s);
+                        const badge = document.createElement('span');
+                        badge.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[10px] font-bold shrink-0';
+                        badge.textContent = op.side === 'w' ? 'White' : 'Black';
+                        btn.append(left, badge);
+                        btn.addEventListener('click', () => this.start(op.id));
+                        list.appendChild(btn);
+                    });
+                }
+                document.getElementById('opening-trainer-modal')?.classList.replace('hidden', 'flex');
+            },
+            closeModal() {
+                document.getElementById('opening-trainer-modal')?.classList.replace('flex', 'hidden');
+            },
+            start(id) {
+                const line = this.repertoire.find(x => x.id === id);
+                if (!line) return;
+                this.closeModal();
+                this.active = true;
+                this.line = line;
+                this.stepIdx = 0;
+                this.mistakes = 0;
+                gameMode = 'pvp';
+                playerColor = line.side;
+                if (typeof isStartPuzzlesOpen !== 'undefined') isStartPuzzlesOpen = false;
+                if (isStartMenuOpen) closeStartMenu(false);
+                chess.reset();
+                lastMoveSquares = [];
+                clearSelectionAndHighlights();
+                syncBoardWithEngine(true);
+                boardSideAzimuth = line.side === 'b' ? Math.PI : 0;
+                applyCameraPreset(0);
+                document.getElementById('opening-trainer-hud')?.classList.remove('hidden');
+                const ttl = document.getElementById('ot-hud-title');
+                if (ttl) ttl.textContent = line.name;
+                this.syncHud('Play the book move...');
+                if (chess.turn() !== this.line.side) {
+                    setTimeout(() => this.playBookReply(), 550);
+                }
+            },
+            syncHud(msg) {
+                const st = document.getElementById('ot-hud-status');
+                const pr = document.getElementById('ot-hud-progress');
+                if (st && msg) st.textContent = msg;
+                if (pr && this.line) pr.textContent = `Move ${this.stepIdx} / ${this.line.moves.length} • Mistakes: ${this.mistakes}`;
+            },
+            validatePlayerMove(moveObj) {
+                if (!this.active || !this.line) return true;
+                const expectedSan = this.line.moves[this.stepIdx];
+                if (!expectedSan) return true;
+                const test = new Chess(chess.fen());
+                const played = test.move({ from: moveObj.from, to: moveObj.to, promotion: moveObj.promotion || 'q' });
+                if (!played) return false;
+                if (played.san !== expectedSan) {
+                    this.mistakes++;
+                    sound.playCheck();
+                    this.syncHud(`❌ Book move is ${expectedSan} (not ${played.san}). Try again or click Hint!`);
+                    showToast(`Not book! Try ${expectedSan}`);
+                    return false;
+                }
+                return true;
+            },
+            onMoveFinalized(result, isAuto) {
+                if (!this.active || !this.line) return;
+                this.stepIdx++;
+                if (this.stepIdx >= this.line.moves.length) {
+                    sound.playFanfare();
+                    this.syncHud(`★ Line Mastered! (${this.mistakes} mistakes)`);
+                    showToast(`★ Mastered ${this.line.name}!`);
+                    this.active = false;
+                    return;
+                }
+                if (chess.turn() !== this.line.side && !isAuto) {
+                    this.syncHud('✓ Book move! Waiting for reply...');
+                    setTimeout(() => this.playBookReply(), 450);
+                } else {
+                    this.syncHud(`Your turn (${this.line.side === 'w' ? 'White' : 'Black'}) — Find next book move`);
+                }
+            },
+            playBookReply() {
+                if (!this.active || !this.line || this.stepIdx >= this.line.moves.length) return;
+                const san = this.line.moves[this.stepIdx];
+                const mv = chess.moves({ verbose: true }).find(m => m.san === san);
+                if (mv) executeMove({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q', _fromTrainer: true, isTrainerAutoReply: true, _confirmed: true });
+            },
+            hint() {
+                if (!this.active || !this.line) return;
+                const san = this.line.moves[this.stepIdx];
+                const mv = chess.moves({ verbose: true }).find(m => m.san === san);
+                if (!mv) return;
+                clearOracleHintVisuals();
+                const sPos = squareToWorld(mv.from), ePos = squareToWorld(mv.to);
+                const mPos = new THREE.Vector3().addVectors(sPos, ePos).multiplyScalar(0.5); mPos.y = 2.2;
+                const grp = new THREE.Group();
+                const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(sPos.x, 0.25, sPos.z), mPos, new THREE.Vector3(ePos.x, 0.35, ePos.z));
+                grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.06, 8, false), new THREE.MeshBasicMaterial({ color: 0xfbbf24, depthTest: false })));
+                scene.add(grp); activeHintGroup = grp;
+                hintClearTimeout = setTimeout(clearOracleHintVisuals, 3000);
+                this.syncHud(`💡 Hint: Play ${san}`);
+            },
+            stop() {
+                this.active = false;
+                this.line = null;
+                document.getElementById('opening-trainer-hud')?.classList.add('hidden');
+            }
+        };
+
+        // --- 9. VOICE NARRATION & SPOKEN MOVE COMMANDS (WEB SPEECH API) ---
+        const ArcaneVoice = {
+            narratorEnabled: false,
+            recognition: null,
+            toggleNarrator() {
+                this.narratorEnabled = !this.narratorEnabled;
+                ArcaneTools.syncUI();
+                sound.playSelect();
+                showToast(`Voice Narrator: ${this.narratorEnabled ? 'On' : 'Off'}`);
+            },
+            speak(text) {
+                if (!this.narratorEnabled || typeof window.speechSynthesis === 'undefined') return;
+                try {
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.rate = 1.05;
+                    u.pitch = 0.92;
+                    window.speechSynthesis.speak(u);
+                } catch (e) {}
+            },
+            announceMove(res) {
+                if (!this.narratorEnabled || !res) return;
+                const names = { p: '', n: 'Knight ', b: 'Bishop ', r: 'Rook ', q: 'Queen ', k: 'King ' };
+                let phrase = res.san === 'O-O' ? 'Castle kingside'
+                    : res.san === 'O-O-O' ? 'Castle queenside'
+                    : `${names[res.piece] || ''}${res.captured ? 'takes ' : 'to '}${res.to}`;
+                if (chess.in_checkmate()) phrase += ', checkmate!';
+                else if (chess.in_check()) phrase += ', check!';
+                this.speak(phrase);
+            },
+            listenForMove() {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) {
+                    showToast('Voice recognition is not supported in this browser.');
+                    return;
+                }
+                if (isStartMenuOpen || chess.game_over()) return;
+                try {
+                    const rec = new SR();
+                    rec.lang = 'en-US';
+                    rec.interimResults = false;
+                    rec.maxAlternatives = 3;
+                    const micIcon = document.getElementById('voice-mic-icon');
+                    if (micIcon) micIcon.textContent = 'graphic_eq';
+                    showToast('🎙️ Listening for move (e.g. "Knight f3", "e4")...');
+
+                    rec.onresult = (ev) => {
+                        if (micIcon) micIcon.textContent = 'mic';
+                        const results = Array.from(ev.results[0] || []).map(r => r.transcript);
+                        for (const raw of results) {
+                            const mv = this.parseSpokenMove(raw);
+                            if (mv) {
+                                executeMove({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' });
+                                showToast(`🎙️ "${raw}" → ${mv.san}`);
+                                return;
+                            }
+                        }
+                        showToast(`Could not match spoken move: "${results[0] || ''}"`);
+                    };
+                    rec.onerror = () => { if (micIcon) micIcon.textContent = 'mic'; showToast('Mic capture cancelled.'); };
+                    rec.onend = () => { if (micIcon) micIcon.textContent = 'mic'; };
+                    rec.start();
+                } catch (e) {
+                    showToast('Could not start microphone.');
+                }
+            },
+            parseSpokenMove(spoken) {
+                const rawLower = String(spoken || '').toLowerCase().trim();
+                if (/(?:castle\s*king\s*side|king\s*side\s*castle|short\s*castle|o-o\b|0-0\b)/.test(rawLower)) {
+                    return AlgebraicInput.findLegalMove('o-o');
+                }
+                if (/(?:castle\s*queen\s*side|queen\s*side\s*castle|long\s*castle|o-o-o\b|0-0-0\b)/.test(rawLower)) {
+                    return AlgebraicInput.findLegalMove('o-o-o');
+                }
+                let s = rawLower
+                    .replace(/knight|night|horse/g, 'n')
+                    .replace(/bishop/g, 'b')
+                    .replace(/rook|castle/g, 'r')
+                    .replace(/queen/g, 'q')
+                    .replace(/king/g, 'k')
+                    .replace(/\b(to|takes|captures|on|at)\b/g, ' ')
+                    .replace(/\bone\b/g, '1').replace(/\btwo\b/g, '2').replace(/\bthree\b/g, '3').replace(/\bfour\b/g, '4')
+                    .replace(/\bfive\b/g, '5').replace(/\bsix\b/g, '6').replace(/\bseven\b/g, '7').replace(/\beight\b/g, '8')
+                    .replace(/\s+/g, '');
+                if (s === '00' || s === 'oo') s = 'o-o';
+                if (s === '000' || s === 'ooo') s = 'o-o-o';
+                return AlgebraicInput.findLegalMove(s);
+            }
+        };
+
+        // --- 10. ALGEBRAIC KEYBOARD MOVE INPUT ---
+        const AlgebraicInput = {
+            focus() {
+                if (!LiveMoveSheet.open) LiveMoveSheet.toggle();
+                setTimeout(() => document.getElementById('algebraic-move-input')?.focus(), 50);
+            },
+            findLegalMove(rawInput) {
+                const q = String(rawInput || '').trim();
+                if (!q) return null;
+                const legal = chess.moves({ verbose: true });
+                const norm = (s) => s.replace(/[+#!?]/g, '').toLowerCase();
+                const nq = norm(q).replace(/0/g, 'o');
+                return legal.find(m => norm(m.san) === nq)
+                    || legal.find(m => (m.from + m.to) === nq || (m.from + m.to + (m.promotion || '')) === nq)
+                    || legal.find(m => m.san.replace(/[+#!?]/g, '') === q.replace(/[+#!?]/g, ''))
+                    || null;
+            },
+            submit(e) {
+                e.preventDefault();
+                const inp = document.getElementById('algebraic-move-input');
+                if (!inp) return;
+                const val = inp.value.trim();
+                if (!val) return;
+                const mv = this.findLegalMove(val);
+                if (!mv) {
+                    sound.playCheck();
+                    showToast(`Illegal or unrecognized move: "${val}"`);
+                    return;
+                }
+                inp.value = '';
+                executeMove({ from: mv.from, to: mv.to, promotion: mv.promotion || 'q' });
+            }
+        };
+        window.addEventListener('keydown', (e) => {
+            if (!isStartMenuOpen && e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+                e.preventDefault();
+                AlgebraicInput.focus();
+            }
+        });
+
+        // --- 11. INSTALLABLE PWA & MOBILE APP ENHANCEMENTS ---
+        const SanctuaryPWA = {
+            deferredPrompt: null,
+            init() {
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    this.deferredPrompt = e;
+                    const lbl = document.getElementById('pwa-install-label');
+                    if (lbl) lbl.textContent = 'Install App Ready';
+                });
+                if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                    const swCode = `
+                        const C = 'chess-wiz-v1';
+                        self.addEventListener('install', e => { self.skipWaiting(); });
+                        self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+                        self.addEventListener('fetch', e => {
+                            if (e.request.method !== 'GET') return;
+                            const u = new URL(e.request.url);
+                            if (u.origin === location.origin) {
+                                e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
+                            }
+                        });
+                    `;
+                    try {
+                        const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+                        navigator.serviceWorker.register(swUrl).catch(() => {});
+                    } catch (e) {}
+                }
+            },
+            async install() {
+                if (this.deferredPrompt) {
+                    this.deferredPrompt.prompt();
+                    const res = await this.deferredPrompt.userChoice;
+                    this.deferredPrompt = null;
+                    showToast(res.outcome === 'accepted' ? '📲 Chess Wiz Installed!' : 'Install dismissed');
+                } else {
+                    showToast('📱 On mobile: use Browser Menu → "Add to Home Screen" to install!');
+                }
+            }
+        };
+        SanctuaryPWA.init();
       </script>
         
     <script>
@@ -7135,8 +8356,11 @@
             // Only lock ELO and Accounts DB — never block Firebase Auth User!
             const PROTECTED_KEYS = [
                 'chess_wiz_ai_elo',
-                'chess_wiz_ai_elo_sig_v2',
-                'chess_wiz_accounts_db'
+                'chess_wiz_ai_elo_sig',
+                'chess_wiz_accounts_db',
+                'chess_wiz_match_archive',
+                'chess_wiz_cloud_active_match',
+                'chess_wiz_cloud_previous_match'
             ];
 
             Storage.prototype.setItem = function(key, value) {
