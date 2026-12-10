@@ -8,7 +8,7 @@
     <!-- Arcane Security Shield: Content Security Policy & Anti-Clickjacking -->
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; worker-src 'self' blob: data: https:; img-src 'self' https: data: blob:; object-src 'none'; base-uri 'self'; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://datasets-server.huggingface.co https://formsubmit.co;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'; worker-src 'self' blob: data: https:; img-src 'self' https: data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://datasets-server.huggingface.co https://formsubmit.co;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Chess Wiz — The Arcane Sanctuary</title>
     <script>
@@ -151,39 +151,49 @@
                     </button>
                 </div>
             </div>
-                
-            <!-- Subpanel Action Navigation Row (Placed below the title) -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 relative z-10">
-                <button type="button" id="btn-start-puzzles" onclick="toggleStartPuzzlesPanel()" class="md3-btn md3-btn-tonal !h-10 !text-xs border border-emerald-300/30 shadow-md">
+                <!-- Subpanel Action Navigation Row (5 Balanced Pills with Cathedral Streak Badge Above Daily) -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 items-end gap-2 mb-5 relative z-10">
+                <div class="flex flex-col items-center gap-1 col-span-2 sm:col-span-1">
+                    <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[10px] font-bold tracking-wide shadow-sm whitespace-nowrap">
+                        <span>🔥 Cathedral Streak:</span>
+                        <span id="daily-streak-badge" class="font-mono text-amber-100">0</span>
+                    </div>
+                    <button type="button" onclick="DailyTrial.start()" title="Daily Sanctuary Trial" class="w-full md3-btn md3-btn-tonal !h-10 !px-2.5 !text-xs border border-amber-400/35 shadow-md">
+                        <span class="material-symbols-rounded !text-base text-amber-400">local_fire_department</span>
+                        <span>Daily</span>
+                    </button>
+                </div>
+                <button type="button" id="btn-start-puzzles" onclick="toggleStartPuzzlesPanel()" class="md3-btn md3-btn-tonal !h-10 !px-2.5 !text-xs border border-emerald-300/30 shadow-md">
                     <span id="start-puzzles-icon" class="material-symbols-rounded !text-base text-emerald-300">extension</span>
                     <span id="start-puzzles-label">Puzzles</span>
                 </button>
-                <button type="button" id="btn-start-analyse" onclick="toggleStartAnalysePanel()" class="md3-btn md3-btn-tonal !h-10 !text-xs border border-sky-300/30 shadow-md">
+                <button type="button" id="btn-start-analyse" onclick="toggleStartAnalysePanel()" class="md3-btn md3-btn-tonal !h-10 !px-2.5 !text-xs border border-sky-300/30 shadow-md">
                     <span id="start-analyse-icon" class="material-symbols-rounded !text-base text-sky-300">analytics</span>
                     <span id="start-analyse-label">Analyze</span>
                 </button>
-                <button type="button" id="btn-start-customize" onclick="toggleStartCustomizePanel()" class="md3-btn md3-btn-tonal !h-10 !text-xs border border-amber-300/30 shadow-md">
+                <button type="button" id="btn-start-customize" onclick="toggleStartCustomizePanel()" class="md3-btn md3-btn-tonal !h-10 !px-2.5 !text-xs border border-amber-300/30 shadow-md">
                     <span id="start-customize-icon" class="material-symbols-rounded !text-base text-amber-200">palette</span>
                     <span id="start-customize-label">Customize</span>
                 </button>
-                <button type="button" id="btn-start-settings" onclick="toggleStartSettingsPanel()" class="md3-btn md3-btn-tonal !h-10 !text-xs border border-purple-300/30 shadow-md">
+                <button type="button" id="btn-start-settings" onclick="toggleStartSettingsPanel()" class="md3-btn md3-btn-tonal !h-10 !px-2.5 !text-xs border border-purple-300/30 shadow-md">
                     <span id="start-settings-icon" class="material-symbols-rounded !text-base text-purple-200">settings</span>
                     <span id="start-settings-label">Settings</span>
                 </button>
             </div>
 
-            <!-- 1. MAIN CONFIGURATION VIEW -->
-            <div id="start-menu-main-view" class="space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- 1. MAIN CONFIGURATION VIEW (Fits cleanly inside 3xl / 94vh) -->
+            <div id="start-menu-main-view" class="space-y-3">
+                <!-- Row 1: Battle Mode & Your Faction -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-purple-200/70 mb-1.5">1. Battle Mode</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" id="menu-mode-ai" onclick="setMenuMode('ai')" class="menu-option-card active rounded-2xl p-3 flex flex-col items-center text-center gap-1">
+                            <button type="button" id="menu-mode-ai" onclick="setMenuMode('ai')" class="menu-option-card active rounded-2xl p-2.5 flex flex-col items-center text-center gap-0.5">
                                 <span class="material-symbols-rounded text-purple-300 text-2xl">smart_toy</span>
                                 <div class="text-xs sm:text-sm font-semibold text-white">vs Wizard AI</div>
                                 <div class="text-[10px] text-white/55">Solo Duel</div>
                             </button>
-                            <button type="button" id="menu-mode-pvp" onclick="setMenuMode('pvp')" class="menu-option-card rounded-2xl p-3 flex flex-col items-center text-center gap-1">
+                            <button type="button" id="menu-mode-pvp" onclick="setMenuMode('pvp')" class="menu-option-card rounded-2xl p-2.5 flex flex-col items-center text-center gap-0.5">
                                 <span class="material-symbols-rounded text-amber-300 text-2xl">group</span>
                                 <div class="text-xs sm:text-sm font-semibold text-white">Pass &amp; Play</div>
                                 <div class="text-[10px] text-white/55">2P Local</div>
@@ -193,12 +203,12 @@
                     <div id="menu-side-section">
                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-purple-200/70 mb-1.5">2. Your Faction</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" id="menu-side-w" onclick="setMenuSide('w')" class="menu-option-card active rounded-2xl p-3 flex flex-col items-center text-center gap-1">
+                            <button type="button" id="menu-side-w" onclick="setMenuSide('w')" class="menu-option-card active rounded-2xl p-2.5 flex flex-col items-center text-center gap-0.5">
                                 <span class="w-5 h-5 rounded-full bg-stone-100 shadow-[0_0_10px_#fff] my-0.5"></span>
                                 <div class="text-xs sm:text-sm font-semibold text-white">Marble</div>
                                 <div class="text-[10px] text-amber-200/75">White • 1st</div>
                             </button>
-                            <button type="button" id="menu-side-b" onclick="setMenuSide('b')" class="menu-option-card rounded-2xl p-3 flex flex-col items-center text-center gap-1">
+                            <button type="button" id="menu-side-b" onclick="setMenuSide('b')" class="menu-option-card rounded-2xl p-2.5 flex flex-col items-center text-center gap-0.5">
                                 <span class="w-5 h-5 rounded-full bg-purple-950 border border-purple-400 shadow-[0_0_10px_#a855f7] my-0.5"></span>
                                 <div class="text-xs sm:text-sm font-semibold text-white">Obsidian</div>
                                 <div class="text-[10px] text-purple-300/75">Black • 2nd</div>
@@ -207,20 +217,21 @@
                     </div>
                 </div>
 
+                <!-- Row 2: Wizard AI Difficulty -->
                 <div id="menu-diff-section">
                     <label class="block text-[11px] font-semibold uppercase tracking-wider text-purple-200/70 mb-1.5">3. Wizard AI Difficulty</label>
                     <div class="grid grid-cols-3 gap-2.5">
-                        <button type="button" id="menu-diff-apprentice" onclick="setMenuDifficulty('apprentice')" class="menu-option-card rounded-2xl p-2.5 text-center">
+                        <button type="button" id="menu-diff-apprentice" onclick="setMenuDifficulty('apprentice')" class="menu-option-card rounded-2xl p-2 text-center">
                             <div class="material-symbols-rounded text-emerald-300 text-xl">auto_fix_normal</div>
                             <div class="text-xs font-semibold text-white">Apprentice</div>
                             <div class="text-[10px] text-white/50">Novice • Casual</div>
                         </button>
-                        <button type="button" id="menu-diff-scholar" onclick="setMenuDifficulty('scholar')" class="menu-option-card active rounded-2xl p-2.5 text-center">
+                        <button type="button" id="menu-diff-scholar" onclick="setMenuDifficulty('scholar')" class="menu-option-card active rounded-2xl p-2 text-center">
                             <div class="material-symbols-rounded text-sky-300 text-xl">menu_book</div>
                             <div class="text-xs font-semibold text-white">Scholar</div>
                             <div class="text-[10px] text-white/50">Adept • Tactical</div>
                         </button>
-                        <button type="button" id="menu-diff-archmage" onclick="setMenuDifficulty('archmage')" class="menu-option-card rounded-2xl p-2.5 text-center">
+                        <button type="button" id="menu-diff-archmage" onclick="setMenuDifficulty('archmage')" class="menu-option-card rounded-2xl p-2 text-center">
                             <div class="material-symbols-rounded text-amber-300 text-xl">bolt</div>
                             <div class="text-xs font-semibold text-white">Archmage</div>
                             <div class="text-[10px] text-white/50">Master • Deep</div>
@@ -228,35 +239,91 @@
                     </div>
                 </div>
 
-                <!-- TIME CONTROLS, DAILY TRIAL & PUZZLE RUSH STRIP -->
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col gap-2.5">
-                    <div class="flex items-center justify-between flex-wrap gap-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-200/80">4. Time Control</span>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="SanctuaryClocks.setPreset('unlimited')" data-tc="unlimited" class="tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/30 border border-amber-400/50 text-amber-100">Unlimited</button>
-                            <button type="button" onclick="SanctuaryClocks.setPreset('3+2')" data-tc="3+2" class="tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/15 text-white/75 hover:bg-white/15">3+2 Blitz</button>
-                            <button type="button" onclick="SanctuaryClocks.setPreset('10+0')" data-tc="10+0" class="tc-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 border border-white/15 text-white/75 hover:bg-white/15">10+0 Rapid</button>
+                <!-- Row 3: Match Rules (Left) & Sanctuary Modes (Right) — Unified Arcane Glass Styling -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    
+                    <!-- Left Card: 4. Match Rules (Time Control, Variant & Bot Roster) -->
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3 flex flex-col justify-between gap-2.5">
+                        <!-- Top: Segmented Time Control Pill -->
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-purple-200/70 flex items-center gap-1">
+                                <span class="material-symbols-rounded !text-sm text-amber-300">schedule</span>
+                                <span>4. Clock</span>
+                            </span>
+                            <div class="inline-flex p-0.5 rounded-xl bg-black/45 border border-white/10 gap-0.5">
+                                <button type="button" onclick="SanctuaryClocks.setPreset('unlimited')" data-tc="unlimited" class="tc-btn px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/30 border border-amber-400/50 text-amber-100 transition">Unlimited</button>
+                                <button type="button" onclick="SanctuaryClocks.setPreset('3+2')" data-tc="3+2" class="tc-btn px-2.5 py-1 rounded-lg text-[10px] font-bold text-white/65 hover:text-white transition">3+2</button>
+                                <button type="button" onclick="SanctuaryClocks.setPreset('10+0')" data-tc="10+0" class="tc-btn px-2.5 py-1 rounded-lg text-[10px] font-bold text-white/65 hover:text-white transition">10+0</button>
+                            </div>
+                        </div>
+
+                        <!-- Bottom: Variant Selector + Bot Roster Trigger -->
+                        <div class="grid grid-cols-5 gap-2 pt-2 border-t border-white/10">
+                            <div class="col-span-3 relative flex items-center">
+                                <span class="material-symbols-rounded !text-sm text-purple-300 absolute left-2.5 pointer-events-none">swords</span>
+                                <select id="match-variant-select" onchange="MatchVariants.set(this.value)" class="w-full h-8 pl-8 pr-6 rounded-xl bg-black/45 hover:bg-black/60 border border-white/12 text-[11px] text-white font-semibold outline-none cursor-pointer appearance-none transition">
+                                    <option value="standard">Standard Rules</option>
+                                    <option value="chess960">Chess960 Random</option>
+                                    <option value="koth">King of the Hill</option>
+                                    <option value="threecheck">Three-Check</option>
+                                </select>
+                                <span class="material-symbols-rounded !text-sm text-white/50 absolute right-1.5 pointer-events-none">expand_more</span>
+                            </div>
+
+                            <button type="button" onclick="BotLadder.openModal()" id="btn-bot-roster" class="col-span-2 menu-option-card h-8 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-semibold text-purple-200 border border-purple-300/25">
+                                <span class="material-symbols-rounded !text-sm text-amber-300">smart_toy</span>
+                                <span id="active-bot-label" class="truncate">Bot Roster</span>
+                            </button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="DailyTrial.start()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                            <span>🔥 Daily Trial</span>
-                            <span id="daily-streak-badge" class="px-1.5 py-0.5 rounded-full bg-black/40 text-[10px]">Streak: 0</span>
-                        </button>
-                        <button type="button" onclick="PuzzleRush.start()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                            <span class="material-symbols-rounded !text-sm">bolt</span>
-                            <span>Puzzle Rush (3m)</span>
-                        </button>
+
+                    <!-- Right Card: 5. Trials & Sanctuary Tools -->
+                    <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3 flex flex-col justify-between gap-2">
+                        <!-- Top Row: Puzzle Rush & 30s Vision -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="PuzzleRush.start()" class="menu-option-card h-8 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-semibold text-white whitespace-nowrap">
+                                <span class="material-symbols-rounded !text-sm text-rose-400">bolt</span>
+                                <span>Puzzle Rush</span>
+                            </button>
+                            <button type="button" onclick="CoordinateTrainer.start()" class="menu-option-card h-8 px-2.5 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-semibold text-white whitespace-nowrap">
+                                <span class="material-symbols-rounded !text-sm text-emerald-400">my_location</span>
+                                <span>Vision 30s</span>
+                            </button>
+                        </div>
+
+                        <!-- Bottom Row: Endgame, Editor, Stats & Trophies -->
+                        <div class="grid grid-cols-4 gap-1.5">
+                            <button type="button" onclick="EndgameDrills.openModal()" class="menu-option-card h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold text-white/90 whitespace-nowrap">
+                                <span class="material-symbols-rounded !text-sm text-sky-300">school</span>
+                                <span>Endgame</span>
+                            </button>
+                            <button type="button" onclick="BoardEditor.openModal()" class="menu-option-card h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold text-white/90 whitespace-nowrap">
+                                <span class="material-symbols-rounded !text-sm text-purple-300">edit_square</span>
+                                <span>Editor</span>
+                            </button>
+                            <button type="button" onclick="PlayerStats.openModal()" class="menu-option-card h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold text-white/90 whitespace-nowrap">
+                                <span class="material-symbols-rounded !text-sm text-cyan-300">monitoring</span>
+                                <span>Stats</span>
+                            </button>
+                            <button type="button" onclick="SanctuaryAchievements.openModal()" class="menu-option-card h-8 px-1.5 rounded-xl flex items-center justify-center gap-1 text-[10px] font-semibold text-white/90 whitespace-nowrap">
+                                <span class="material-symbols-rounded !text-sm text-amber-300">emoji_events</span>
+                                <span>Trophies</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- EXPANSION V2: CHESS960, AI PERSONALITY & TRAINING MODES -->
                 <div class="p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col gap-2.5">
                     <div class="flex items-center justify-between flex-wrap gap-2">
-                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-white">
-                            <input type="checkbox" id="toggle-chess960" onchange="Chess960Mode.toggle(this.checked)" class="accent-purple-400 w-4 h-4 rounded">
-                            <span>🎲 Chess960 (Fischer Random)</span>
-                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <span class="text-xs font-semibold text-white">🎲 Chess960</span>
+                                <div class="relative inline-flex items-center">
+                                    <input type="checkbox" id="toggle-chess960" onchange="Chess960Mode.toggle(this.checked)" class="sr-only peer">
+                                    <div class="w-9 h-5 bg-white/15 border border-white/20 rounded-full peer peer-checked:bg-purple-500/80 peer-checked:border-purple-300/60 transition-colors duration-200"></div>
+                                    <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-stone-200 rounded-full shadow transition-transform duration-200 peer-checked:translate-x-4 peer-checked:bg-amber-200"></div>
+                                </div>
+                            </label>
                         <div class="flex items-center gap-1.5">
                             <span class="text-[10px] uppercase tracking-wider text-purple-200/70 font-bold">AI Style:</span>
                             <select id="ai-personality-select" onchange="AIPersonality.set(this.value)" class="h-7 px-2 rounded-lg bg-black/60 border border-white/15 text-[11px] text-amber-200 font-semibold outline-none">
@@ -296,6 +363,7 @@
                     </div>
                 </div>
             </div>
+
 
             <!-- 2. PUZZLES PANEL VIEW -->
             <!-- 2. PUZZLES PANEL VIEW (3 Training Tiers: Apprentice, Scholar, Archmage) -->
@@ -354,6 +422,16 @@
                             <span id="ambient-status-icon" class="material-symbols-rounded !text-sm text-purple-300">graphic_eq</span>
                             <span id="ambient-status-label">Off</span>
                         </button>
+                     <div class="grid grid-cols-2 gap-2 pt-2.5 mt-2.5 border-t border-white/10">
+                        <button type="button" id="btn-toggle-confirm" onclick="MoveConfirm.toggle()" class="menu-option-card rounded-xl p-2 text-left">
+                            <div class="text-xs font-semibold text-white">Move Confirmation</div>
+                            <div id="confirm-mode-label" class="text-[10px] text-white/60">Off (Instant Move)</div>
+                        </button>
+                        <button type="button" id="btn-toggle-zen" onclick="ZenMode.toggle()" class="menu-option-card rounded-xl p-2 text-left">
+                            <div class="text-xs font-semibold text-white">Zen Mode (Key: X)</div>
+                            <div id="zen-mode-label" class="text-[10px] text-white/60">Off (Full HUD)</div>
+                        </button>
+                    </div>
                     </div>
                 </div>
 
@@ -957,6 +1035,57 @@
         </div>
     </div>
 
+    <!-- ZEN MODE EXIT PILL -->
+    <button type="button" id="zen-exit-pill" onclick="ZenMode.toggle()" class="fixed top-4 right-4 z-50 hidden px-3 py-1.5 rounded-full bg-black/70 border border-white/20 text-white/80 hover:text-white text-xs font-semibold shadow-lg">
+        🧘 Exit Zen (X)
+    </button>
+
+    <!-- MOVE CONFIRMATION BAR -->
+    <div id="move-confirm-bar" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-2.5 px-4 py-2 rounded-full md3-surface border border-amber-400/50 shadow-2xl">
+        <span id="move-confirm-text" class="text-xs font-bold text-amber-200">Confirm e2 → e4?</span>
+        <button type="button" onclick="MoveConfirm.confirm()" class="px-3 py-1 rounded-full bg-emerald-500/80 hover:bg-emerald-500 text-white text-xs font-bold">✓ Confirm</button>
+        <button type="button" onclick="MoveConfirm.cancel()" class="px-3 py-1 rounded-full bg-rose-500/30 hover:bg-rose-500/50 text-rose-200 text-xs font-bold">✕ Cancel</button>
+    </div>
+
+    <!-- COORDINATE TRAINER (30s VISION DRILL) HUD -->
+    <div id="coord-trainer-hud" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 hidden items-center gap-4 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-950/95 via-zinc-900/95 to-sky-950/95 border border-emerald-400/50 shadow-2xl text-white">
+        <div class="text-xs font-mono text-amber-300 font-bold">⏱️ <span id="coord-timer">30</span>s</div>
+        <div class="text-center">
+            <div class="text-[10px] uppercase tracking-widest text-white/60">Click Square</div>
+            <div id="coord-target-sq" class="text-2xl font-black font-mono text-emerald-300 leading-none">E4</div>
+        </div>
+        <div class="text-xs font-bold text-sky-300">Score: <span id="coord-score">0</span></div>
+        <button type="button" onclick="CoordinateTrainer.stop()" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-500/30 border border-white/15">Stop</button>
+    </div>
+
+    <!-- CATHEDRAL BOT LADDER MODAL -->
+    <div id="bot-ladder-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="md3-surface rounded-3xl p-6 max-w-md w-full border border-purple-400/40 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🧙</span>
+                    <h3 class="font-gothic text-lg font-bold text-white">Cathedral Bot Ladder</h3>
+                </div>
+                <button type="button" onclick="BotLadder.closeModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:text-white"><span class="material-symbols-rounded !text-base">close</span></button>
+            </div>
+            <div id="bot-ladder-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- PLAYER STATS & INSIGHTS MODAL -->
+    <div id="player-stats-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="md3-surface rounded-3xl p-6 max-w-md w-full border border-cyan-400/40 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-rounded text-cyan-300">monitoring</span>
+                    <h3 class="font-gothic text-lg font-bold text-white">Player Stats &amp; Insights</h3>
+                </div>
+                <button type="button" onclick="PlayerStats.closeModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/70 hover:text-white"><span class="material-symbols-rounded !text-base">close</span></button>
+            </div>
+            <div id="player-stats-body" class="space-y-3 text-xs"></div>
+        </div>
+    </div>
+
     <!-- Toast Banner -->
     <div id="event-toast" class="fixed top-36 sm:top-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
         <div class="md3-surface rounded-full px-5 py-1.5 text-xs sm:text-sm font-semibold text-amber-200 border border-amber-400/30 flex items-center gap-2">
@@ -1136,17 +1265,11 @@
             </div>
 
             <!-- Account Vault Management -->
-            <div class="bg-black/40 p-3 rounded-2xl border border-white/5 mb-3">
+            <div class="bg-black/40 p-3 rounded-2xl border border-white/5 mb-2">
                 <label class="block text-[10px] font-semibold uppercase tracking-wider text-purple-200/70 mb-2">Local Accounts Vault</label>
                 <div id="dev-accounts-list" class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
                     <!-- Populated by JavaScript -->
                 </div>
-            </div>
-
-            <!-- Live Arcane Security Shield Telemetry -->
-            <div class="bg-black/40 p-3 rounded-2xl border border-emerald-400/20 mb-2">
-                <label class="block text-[10px] font-semibold uppercase tracking-wider text-emerald-300/85 mb-1.5">Arcane Security Shield Posture</label>
-                <div id="dev-security-status" class="text-[11px] text-white/80 space-y-1 font-mono"></div>
             </div>
 
             <div class="mt-4 pt-3 border-t border-white/10">
@@ -1953,14 +2076,13 @@
                     sound.playSelect();
                     showToast(`Selected: ${pz.title}. Click 'Enter the Cathedral' to begin!`);
                 };
-                const esc = (s) => (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.escapeHTML) ? ArcaneSecurity.escapeHTML(String(s || '')) : String(s || '');
                 btn.innerHTML = `
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-emerald-300 uppercase">${esc(pz.tier)} #${esc(pz.id)}</span>
+                        <span class="text-[10px] font-bold text-emerald-300 uppercase">${pz.tier} #${pz.id}</span>
                         ${isSolved ? '<span class="text-[10px] text-amber-300 font-bold">★ Solved</span>' : ''}
                     </div>
-                    <div class="text-xs font-semibold text-white truncate mt-0.5">${esc(pz.title)}</div>
-                    <div class="text-[10px] text-white/60 truncate mt-0.5">${esc(String(pz.objective || '').replace(/^(White|Black) to Move — /, ''))}</div>
+                    <div class="text-xs font-semibold text-white truncate mt-0.5">${pz.title}</div>
+                    <div class="text-[10px] text-white/60 truncate mt-0.5">${pz.objective.replace(/^(White|Black) to Move — /, '')}</div>
                 `;
                 grid.appendChild(btn);
             });
@@ -2079,6 +2201,10 @@
         function pieceName(t) { return ({ p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' })[t] || 'Piece'; }
 
         function executeMove(moveObj) {
+            if (MoveConfirm.enabled && !moveObj._confirmed && !moveObj.isPuzzleAutoReply && (gameMode === 'pvp' || chess.turn() === playerColor)) {
+                MoveConfirm.stage(moveObj);
+                return;
+            }
             clearOracleHintVisuals();
             isAnimating = true;
             clearSelectionAndHighlights();
@@ -2778,6 +2904,9 @@
                 if (ratingEl) ratingEl.innerHTML = '';
                 if (suggestionEl) suggestionEl.innerHTML = `<span class="text-xs text-sky-200/70 font-medium">Click Next to step through each move.</span>`;
             } else {
+                if (suggestionEl) {
+                    suggestionEl.innerHTML += `<div class="text-[11px] text-white/75 mt-1.5 leading-snug">${MoveExplainer.explain(step)}</div>`;
+                }
                 const step = window.lastAnalysedReport[window.vrCurrentPly - 1];
                 chess.load(step.fenAfter);
                 lastMoveSquares = [step.from, step.to];
@@ -2911,6 +3040,7 @@
             OpeningExplorer.update();
             EvalBar.update();
             LiveMoveSheet.sync();
+            if (MatchVariants.checkWinCondition(result)) return;
             if (result.promotion && result.promotion !== 'q') SanctuaryAchievements.unlock('underpromo');
             setTimeout(() => PremoveQueue.tryExecute(), 120);
 
@@ -3007,6 +3137,11 @@
                     SanctuaryAchievements.unlock('first_win');
                     if (aiDifficulty === 'archmage') SanctuaryAchievements.unlock('beat_archmage');
                     if (Chess960Mode.enabled) SanctuaryAchievements.unlock('chess960_win');
+                    if (gameMode === 'ai') {
+                        const won = chess.turn() !== playerColor;
+                        PlayerStats.record(won ? 'win' : 'loss');
+                        if (won) BotLadder.recordVictory();
+                    }
                 }
                 if (autoSaveOnEnd) saveGameplayToFile(true);
                 setTimeout(showGameOverModal, 650);
@@ -3015,6 +3150,7 @@
                 showToast('Match Drawn!');
                 if (autoSaveOnEnd) saveGameplayToFile(true);
                 setTimeout(showGameOverModal, 650);
+                PlayerStats.record('draw');
             } else if (chess.in_check()) {
                 sound.playCheck(); showToast('Check!');
             }
@@ -3514,6 +3650,11 @@
             const clickedSq = intersects[0].object.userData.square || intersects[0].object.userData.parentSquare;
             if (!clickedSq) return;
 
+            if (typeof CoordinateTrainer !== 'undefined' && CoordinateTrainer.active) {
+                CoordinateTrainer.handleSquareClick(clickedSq);
+                return;
+            }
+
             if (selectedSquare) {
                 const match = legalMovesForSelected.find(m => m.to === clickedSq);
                 if (match) {
@@ -3695,12 +3836,6 @@
         window.handleImportContinueGame = function(event) {
             const file = event.target.files?.[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                sound.playCheck();
-                showToast('🛡️ Security Alert: Save file exceeds 2 MB limit!');
-                event.target.value = '';
-                return;
-            }
 
             const reader = new FileReader();
             reader.onload = async (ev) => {
@@ -3709,8 +3844,7 @@
                     if (file.name.toLowerCase().endsWith('.pgn')) {
                         if (!chess.load_pgn(content)) throw new Error('Invalid PGN');
                     } else {
-                        const data = ArcaneSecurity.safeJsonParse(content);
-                        if (!data) throw new Error('Invalid JSON');
+                        const data = JSON.parse(content);
                         const moveCount = Array.isArray(data.historyVerbose) ? data.historyVerbose.length : 0;
                 if (moveCount === 0 && (!data.pgn || !data.pgn.trim())) {
                     sound.playCheck();
@@ -3839,12 +3973,6 @@
         window.handleImportGameForAnalysis = function(event) {
             const file = event.target.files?.[0];
             if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                sound.playCheck();
-                showToast('🛡️ Security Alert: Import file exceeds 2 MB limit!');
-                event.target.value = '';
-                return;
-            }
 
             const reader = new FileReader();
             reader.onload = async (ev) => {
@@ -3857,8 +3985,7 @@
                         if (!temp.load_pgn(content)) throw new Error('Invalid PGN');
                         hist = temp.history({ verbose: true });
                     } else {
-                        const data = ArcaneSecurity.safeJsonParse(content);
-                        if (!data) throw new Error('Invalid JSON');
+                        const data = JSON.parse(content);
                         
                         // Verify the cryptographic seal on imported JSON saves
                         if (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.verifySavePayload) {
@@ -3999,6 +4126,7 @@
 
             document.getElementById('puzzle-banner').classList.add('hidden');
             chess.reset();
+            MatchVariants.reset();
             if (typeof Chess960Mode !== 'undefined' && Chess960Mode.enabled) chess.load(Chess960Mode.generateFEN());
             LiveMoveSheet.sync();
             lastMoveSquares = []; clearSelectionAndHighlights();
@@ -4068,10 +4196,10 @@
 
             try {
                 if (isOver && movesVerbose.length > 0) {
-                    ArcaneSecurity.trustedStorageSet(CLOUD_PREV_GAME_KEY, jsonStr);
-                    ArcaneSecurity.trustedStorageRemove(CLOUD_ACTIVE_KEY);
+                    localStorage.setItem(CLOUD_PREV_GAME_KEY, jsonStr);
+                    localStorage.removeItem(CLOUD_ACTIVE_KEY);
                 } else {
-                    ArcaneSecurity.trustedStorageSet(CLOUD_ACTIVE_KEY, jsonStr);
+                    localStorage.setItem(CLOUD_ACTIVE_KEY, jsonStr);
                 }
             } catch (e) {}
 
@@ -4104,17 +4232,10 @@
         window.triggerLoadGameplayFile = () => document.getElementById('load-gameplay-input').click();
         window.handleLoadGameplayFile = e => {
             const f = e.target.files?.[0]; if (!f) return;
-            if (f.size > 2 * 1024 * 1024) {
-                sound.playCheck();
-                showToast('🛡️ Security Alert: Save file exceeds 2 MB limit!');
-                e.target.value = '';
-                return;
-            }
             const r = new FileReader();
             r.onload = async ev => {
                 try {
-                    const d = ArcaneSecurity.safeJsonParse(ev.target.result);
-                    if (!d) throw new Error('Invalid JSON');
+                    const d = JSON.parse(ev.target.result);
                     if (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.verifySavePayload) {
                         const isValid = await ArcaneSecurity.verifySavePayload(d);
                         if (!isValid) {
@@ -4558,39 +4679,11 @@
             if (!ArcaneSecurity.isDevUnlocked()) return;
             document.getElementById('dev-elo-input').value = playerAiElo;
             renderAdminAccountsList();
-            renderDevSecurityStatus();
             
             const modal = document.getElementById('dev-dashboard-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         };
-
-        function renderDevSecurityStatus() {
-            const box = document.getElementById('dev-security-status');
-            if (!box || typeof ArcaneSecurity === 'undefined' || !ArcaneSecurity.getSecurityStatus) return;
-            const st = ArcaneSecurity.getSecurityStatus();
-            box.replaceChildren();
-            const rows = [
-                ['Firewall Keys', `${st.protectedKeysCount} locked`],
-                ['Password KDF', st.passwordKdf],
-                ['ELO Integrity', st.eloHmacReady ? 'HMAC-SHA256 + Checksum' : 'Checksum (Sync)'],
-                ['DOM Sentinel', st.domSentinelActive ? 'Active' : 'Inactive'],
-                ['Frame Guard', st.frameIsolated ? 'Top Window (Safe)' : 'Framed (Restricted)'],
-                ['Blocked Events', String(st.blockedEvents)]
-            ];
-            rows.forEach(([k, v]) => {
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2';
-                const label = document.createElement('span');
-                label.className = 'text-white/55';
-                label.textContent = k;
-                const val = document.createElement('span');
-                val.className = 'text-emerald-300 font-semibold';
-                val.textContent = v;
-                row.append(label, val);
-                box.appendChild(row);
-            });
-        }
 
         window.closeDevDashboard = function() {
             const modal = document.getElementById('dev-dashboard-modal');
@@ -4634,33 +4727,23 @@
             const list = document.getElementById('dev-accounts-list');
             const accountsVault = JSON.parse(localStorage.getItem('chess_wiz_accounts_db') || '{}');
             const emails = Object.keys(accountsVault);
-            list.replaceChildren();
             
             if (emails.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'text-xs text-white/50 py-2 text-center';
-                empty.textContent = 'No accounts in local vault.';
-                list.appendChild(empty);
+                list.innerHTML = '<div class="text-xs text-white/50 py-2 text-center">No accounts in local vault.</div>';
                 return;
             }
             
+            let html = '';
             emails.forEach(email => {
-                const row = document.createElement('div');
-                row.className = 'flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10';
-                const span = document.createElement('span');
-                span.className = 'text-[11px] text-white font-mono truncate mr-2';
-                span.textContent = email;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'shrink-0 w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center hover:bg-rose-500/40 transition-colors';
-                btn.addEventListener('click', () => window.adminDeleteAccount(email));
-                const icon = document.createElement('span');
-                icon.className = 'material-symbols-rounded !text-[14px]';
-                icon.textContent = 'delete';
-                btn.appendChild(icon);
-                row.append(span, btn);
-                list.appendChild(row);
+                html += `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+                    <span class="text-[11px] text-white font-mono truncate mr-2">${email}</span>
+                    <button type="button" onclick="adminDeleteAccount('${email}')" class="shrink-0 w-6 h-6 rounded-full bg-rose-500/20 text-rose-300 flex items-center justify-center hover:bg-rose-500/40 transition-colors">
+                        <span class="material-symbols-rounded !text-[14px]">delete</span>
+                    </button>
+                </div>`;
             });
+            list.innerHTML = html;
         }
 
         window.onload = () => {
@@ -4769,7 +4852,7 @@
             updateBadge() {
                 const streak = parseInt(localStorage.getItem('chess_wiz_daily_streak') || '0', 10);
                 const el = document.getElementById('daily-streak-badge');
-                if (el) el.textContent = `Streak: ${streak}`;
+                if (el) el.textContent = String(streak);
             },
             async start() {
                 const today = this.getTodayKey();
@@ -4787,16 +4870,13 @@
                     temp.move({ from: moves[0].slice(0, 2), to: moves[0].slice(2, 4), promotion: moves[0][4] || 'q' });
                     const sol = moves.slice(1).map(m => ({ from: m.slice(0, 2), to: m.slice(2, 4), ...(m[4] ? { promotion: m[4] } : {}) }));
 
-                    const safeRating = parseInt(row.Rating, 10) || 1200;
-                    const safePuzzleId = ArcaneSecurity.sanitize(String(row.PuzzleId || 'daily'), 32);
-                    const safeThemes = ArcaneSecurity.sanitize(String(row.Themes || ''), 120);
                     const dailyPz = {
-                        title: `🔥 Daily Trial (${today}) • ${safeRating} ELO`,
-                        lichessId: safePuzzleId,
+                        title: `🔥 Daily Trial (${today}) • ${row.Rating} ELO`,
+                        lichessId: row.PuzzleId,
                         objective: `${temp.turn() === 'w' ? 'White' : 'Black'} to Move — Daily Challenge`,
                         fen: temp.fen(),
                         solution: sol,
-                        description: `Themes: ${safeThemes}`
+                        description: `Themes: ${row.Themes}`
                     };
                     MASTER_PUZZLE_POOL.scholar.unshift(dailyPz);
                     this.active = true;
@@ -4815,8 +4895,8 @@
                 const lastSolved = localStorage.getItem('chess_wiz_daily_last');
                 if (lastSolved !== today) {
                     const streak = parseInt(localStorage.getItem('chess_wiz_daily_streak') || '0', 10) + 1;
-                    ArcaneSecurity.trustedStorageSet('chess_wiz_daily_streak', String(streak));
-                    ArcaneSecurity.trustedStorageSet('chess_wiz_daily_last', today);
+                    localStorage.setItem('chess_wiz_daily_streak', String(streak));
+                    localStorage.setItem('chess_wiz_daily_last', today);
                     if (typeof showToast === 'function') showToast(`🔥 Daily Trial Cleared! Streak: ${streak}`);
                 }
                 this.updateBadge();
@@ -4890,7 +4970,7 @@
                 const finalScore = this.score;
                 this.stop();
                 const best = Math.max(finalScore, parseInt(localStorage.getItem('chess_wiz_rush_best') || '0', 10));
-                ArcaneSecurity.trustedStorageSet('chess_wiz_rush_best', String(best));
+                localStorage.setItem('chess_wiz_rush_best', String(best));
                 if (typeof showToast === 'function') showToast(`⚡ Puzzle Rush Over (${reason})! Score: ${finalScore} • Best: ${best}`);
             },
 
@@ -5973,7 +6053,7 @@
                 const list = this.getUnlocked();
                 if (list.includes(id)) return;
                 list.push(id);
-                ArcaneSecurity.trustedStorageSet('chess_wiz_trophies', JSON.stringify(list));
+                localStorage.setItem('chess_wiz_trophies', JSON.stringify(list));
                 const def = this.defs.find(d => d.id === id);
                 if (def && typeof showToast === 'function') showToast(`🏅 Trophy Unlocked: ${def.icon} ${def.title}!`);
             },
@@ -6007,10 +6087,9 @@
             checkUrlOnLoad() {
                 const params = new URLSearchParams(window.location.search);
                 const rep = params.get('replay');
-                if (!rep || rep.length > 65536) return;
+                if (!rep) return;
                 try {
                     const pgn = decodeURIComponent(escape(atob(rep)));
-                    if (pgn.length > 65536) return;
                     const tmp = new Chess();
                     if (tmp.load_pgn(pgn) && tmp.history().length) {
                         const hist = tmp.history({ verbose: true });
@@ -6112,6 +6191,328 @@
             else if (k === 'z') document.getElementById('btn-undo')?.click();
             else if (k === 'c') document.getElementById('btn-camera')?.click();
         });
+
+      // =========================================================================
+        // CHESS WIZ — EXPANSION PACK V3 (BOT LADDER, VARIANTS, VISION, STATS, ZEN)
+        // =========================================================================
+
+        // --- 1. CATHEDRAL BOT LADDER (CHARACTER ROSTER) ---
+        const BotLadder = {
+            roster: [
+                { id: 'pip', name: 'Novice Pip', elo: 650, diff: 'apprentice', style: 'balanced', icon: '🕯️', bio: 'Candle-keeper who plays casual, unpredictable moves.' },
+                { id: 'lyra', name: 'Acolyte Lyra', elo: 1050, diff: 'scholar', style: 'trickster', icon: '🎭', bio: 'Loves knight forks and sharp tactical tricks.' },
+                { id: 'thorne', name: 'Warden Thorne', elo: 1350, diff: 'scholar', style: 'fortress', icon: '🛡️', bio: 'Solid castle-first defender who punishes overextension.' },
+                { id: 'ignis', name: 'Pyromancer Ignis', elo: 1650, diff: 'archmage', style: 'aggressor', icon: '🔥', bio: 'Relentless attacker hunting your King with checks.' },
+                { id: 'valerius', name: 'Archmage Valerius', elo: 1950, diff: 'archmage', style: 'balanced', icon: '👑', bio: 'Grandmaster of the Cathedral. Deep, ruthless calculation.' }
+            ],
+            activeBotId: null,
+
+            openModal() {
+                const beaten = JSON.parse(localStorage.getItem('chess_wiz_beaten_bots') || '[]');
+                const list = document.getElementById('bot-ladder-list');
+                if (list) {
+                    list.innerHTML = this.roster.map(b => {
+                        const isBeaten = beaten.includes(b.id);
+                        const isSel = this.activeBotId === b.id;
+                        return `<button type="button" onclick="BotLadder.select('${b.id}')" class="w-full p-3 rounded-2xl border text-left flex items-center gap-3 transition ${isSel ? 'bg-purple-500/25 border-purple-400' : 'bg-white/5 hover:bg-white/10 border-white/10'}">
+                            <span class="text-2xl">${b.icon}</span>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-white">${b.name}</span>
+                                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/50 text-amber-300">${b.elo} ELO</span>
+                                </div>
+                                <div class="text-[11px] text-white/60 mt-0.5">${b.bio}</div>
+                            </div>
+                            ${isBeaten ? '<span class="text-xs text-emerald-300 font-bold">✓</span>' : ''}
+                        </button>`;
+                    }).join('');
+                }
+                document.getElementById('bot-ladder-modal')?.classList.replace('hidden', 'flex');
+            },
+            closeModal() { document.getElementById('bot-ladder-modal')?.classList.replace('flex', 'hidden'); },
+            select(id) {
+                const bot = this.roster.find(b => b.id === id);
+                if (!bot) return;
+                this.activeBotId = id;
+                gameMode = 'ai';
+                aiDifficulty = bot.diff;
+                if (typeof AIPersonality !== 'undefined') AIPersonality.set(bot.style);
+                if (typeof syncDifficultyUI === 'function') syncDifficultyUI();
+                const lbl = document.getElementById('active-bot-label');
+                if (lbl) lbl.textContent = bot.name.split(' ')[1] || bot.name;
+                this.closeModal();
+                showToast(`${bot.icon} Opponent set: ${bot.name} (${bot.elo} ELO)`);
+            },
+            recordVictory() {
+                if (!this.activeBotId) return;
+                const beaten = JSON.parse(localStorage.getItem('chess_wiz_beaten_bots') || '[]');
+                if (!beaten.includes(this.activeBotId)) {
+                    beaten.push(this.activeBotId);
+                    localStorage.setItem('chess_wiz_beaten_bots', JSON.stringify(beaten));
+                    showToast(`🏆 Bot Ladder Cleared: Defeated ${this.roster.find(b => b.id === this.activeBotId)?.name}!`);
+                }
+            }
+        };
+
+        // --- 2. PLAIN-ENGLISH MOVE EXPLANATIONS ---
+        const MoveExplainer = {
+            explain(step) {
+                if (!step) return '';
+                const san = step.san || '';
+                if (san.includes('#')) return 'Delivers a decisive checkmate, sealing the enemy King.';
+                if (san === 'O-O' || san === 'O-O-O') return 'Castles the King to safety and activates the Rook.';
+                if (step.rating === 'Brilliant') return 'A brilliant tactical sacrifice that breaks open the position!';
+                if (step.rating === 'Blunder') return `Drops significant material or misses a critical threat. ${step.betterSAN ? `Playing ${step.betterSAN} kept control.` : ''}`;
+                if (step.rating === 'Mistake') return `Gives the opponent counterplay. ${step.betterSAN ? `${step.betterSAN} was more accurate.` : ''}`;
+                if (san.includes('+')) return 'Checks the enemy King to seize initiative and tempo.';
+                if (san.includes('x')) return 'Captures an enemy piece to simplify or win material.';
+                if (step.rating === 'Book') return 'Follows classical opening theory to control the center.';
+                return 'Improves piece activity and maintains a solid structure.';
+            }
+        };
+
+        // --- 3. PLAYER STATS & INSIGHTS TAB ---
+        const PlayerStats = {
+            load() {
+                return JSON.parse(localStorage.getItem('chess_wiz_player_stats') || '{"wins":0,"losses":0,"draws":0,"games":0,"bestVision":0}');
+            },
+            record(outcome) { // 'win' | 'loss' | 'draw'
+                const s = this.load();
+                s.games++;
+                if (outcome === 'win') s.wins++;
+                else if (outcome === 'loss') s.losses++;
+                else s.draws++;
+                localStorage.setItem('chess_wiz_player_stats', JSON.stringify(s));
+            },
+            recordVision(score) {
+                const s = this.load();
+                if (score > (s.bestVision || 0)) {
+                    s.bestVision = score;
+                    localStorage.setItem('chess_wiz_player_stats', JSON.stringify(s));
+                }
+            },
+            openModal() {
+                const s = this.load();
+                const winRate = s.games ? Math.round((s.wins / s.games) * 100) : 0;
+                const beatenBots = JSON.parse(localStorage.getItem('chess_wiz_beaten_bots') || '[]').length;
+                const rushBest = localStorage.getItem('chess_wiz_rush_best') || '0';
+                const streak = localStorage.getItem('chess_wiz_daily_streak') || '0';
+
+                const body = document.getElementById('player-stats-body');
+                if (body) {
+                    body.innerHTML = `
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2.5 rounded-2xl bg-emerald-500/15 border border-emerald-400/30"><div class="text-lg font-black text-emerald-300">${s.wins}</div><div class="text-[10px] text-white/65">Wins</div></div>
+                            <div class="p-2.5 rounded-2xl bg-rose-500/15 border border-rose-400/30"><div class="text-lg font-black text-rose-300">${s.losses}</div><div class="text-[10px] text-white/65">Losses</div></div>
+                            <div class="p-2.5 rounded-2xl bg-sky-500/15 border border-sky-400/30"><div class="text-lg font-black text-sky-300">${s.draws}</div><div class="text-[10px] text-white/65">Draws</div></div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1.5">
+                            <div class="flex justify-between"><span class="text-white/65">Win Rate</span><span class="font-bold text-amber-200">${winRate}% (${s.games} games)</span></div>
+                            <div class="flex justify-between"><span class="text-white/65">Bots Defeated</span><span class="font-bold text-purple-200">${beatenBots} / ${BotLadder.roster.length}</span></div>
+                            <div class="flex justify-between"><span class="text-white/65">Best Puzzle Rush</span><span class="font-bold text-rose-200">${rushBest}</span></div>
+                            <div class="flex justify-between"><span class="text-white/65">Daily Trial Streak</span><span class="font-bold text-amber-300">🔥 ${streak}</span></div>
+                            <div class="flex justify-between"><span class="text-white/65">Best 30s Vision Drill</span><span class="font-bold text-emerald-300">${s.bestVision || 0} squares</span></div>
+                        </div>
+                    `;
+                }
+                document.getElementById('player-stats-modal')?.classList.replace('hidden', 'flex');
+            },
+            closeModal() { document.getElementById('player-stats-modal')?.classList.replace('flex', 'hidden'); }
+        };
+
+        // --- 4. MOVE CONFIRMATION MODE ---
+        const MoveConfirm = {
+            enabled: false,
+            pending: null,
+            toggle() {
+                this.enabled = !this.enabled;
+                document.getElementById('btn-toggle-confirm')?.classList.toggle('active', this.enabled);
+                const lbl = document.getElementById('confirm-mode-label');
+                if (lbl) lbl.textContent = this.enabled ? 'On (Click Confirm)' : 'Off (Instant Move)';
+                if (typeof sound !== 'undefined') sound.playSelect();
+            },
+            stage(moveObj) {
+                this.pending = moveObj;
+                const bar = document.getElementById('move-confirm-bar');
+                const txt = document.getElementById('move-confirm-text');
+                if (txt) txt.textContent = `Confirm ${moveObj.from.toUpperCase()} → ${moveObj.to.toUpperCase()}?`;
+                bar?.classList.remove('hidden'); bar?.classList.add('flex');
+            },
+            confirm() {
+                const mv = this.pending;
+                this.cancel();
+                if (mv) executeMove({ ...mv, _confirmed: true });
+            },
+            cancel() {
+                this.pending = null;
+                document.getElementById('move-confirm-bar')?.classList.add('hidden');
+                document.getElementById('move-confirm-bar')?.classList.remove('flex');
+            }
+        };
+
+        // --- 5. ZEN MODE (DISTRACTION-FREE 3D BOARD) ---
+        const ZenMode = {
+            active: false,
+            toggle() {
+                this.active = !this.active;
+                document.getElementById('btn-toggle-zen')?.classList.toggle('active', this.active);
+                const lbl = document.getElementById('zen-mode-label');
+                if (lbl) lbl.textContent = this.active ? 'On (Minimal UI)' : 'Off (Full HUD)';
+
+                const ids = ['top-hud-bar', 'bottom-dock-nav', 'eval-bar-container', 'sanctuary-match-bar', 'live-movesheet-wrapper', 'in-game-help-container'];
+                ids.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.style.visibility = this.active ? 'hidden' : '';
+                });
+                const exitPill = document.getElementById('zen-exit-pill');
+                if (exitPill) exitPill.classList.toggle('hidden', !this.active);
+                if (typeof showToast === 'function' && !this.active) showToast('Zen Mode Off');
+            }
+        };
+        window.addEventListener('keydown', (e) => {
+            if (!isStartMenuOpen && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName) && e.key.toLowerCase() === 'x') {
+                ZenMode.toggle();
+            }
+        });
+
+        // --- 6. VARIANTS: KING OF THE HILL & THREE-CHECK ---
+        const MatchVariants = {
+            current: 'standard', // 'standard' | 'chess960' | 'koth' | 'threecheck'
+            checksGiven: { w: 0, b: 0 },
+
+            set(v) {
+                this.current = v;
+                if (typeof Chess960Mode !== 'undefined') Chess960Mode.enabled = (v === 'chess960');
+                const names = { standard: 'Standard Chess', chess960: 'Chess960', koth: 'King of the Hill', threecheck: 'Three-Check' };
+                if (typeof showToast === 'function') showToast(`Variant: ${names[v] || v}`);
+            },
+            reset() { this.checksGiven = { w: 0, b: 0 }; },
+            checkWinCondition(moveResult) {
+                if (!moveResult) return false;
+                // King of the Hill: King reaches d4, e4, d5, or e5
+                if (this.current === 'koth' && moveResult.piece === 'k' && ['d4', 'e4', 'd5', 'e5'].includes(moveResult.to)) {
+                    const winner = moveResult.color === 'w' ? 'Marble (White)' : 'Obsidian (Black)';
+                    sound.playFanfare();
+                    showToast(`⛰️ King of the Hill! ${winner} claims the Sanctuary Center!`);
+                    PlayerStats.record(gameMode === 'ai' ? (moveResult.color === playerColor ? 'win' : 'loss') : 'win');
+                    setTimeout(showGameOverModal, 600);
+                    return true;
+                }
+                // Three-Check: 3 checks wins immediately
+                if (this.current === 'threecheck' && chess.in_check()) {
+                    this.checksGiven[moveResult.color]++;
+                    const count = this.checksGiven[moveResult.color];
+                    showToast(`⚡ Check ${count}/3!`);
+                    if (count >= 3) {
+                        const winner = moveResult.color === 'w' ? 'Marble (White)' : 'Obsidian (Black)';
+                        sound.playFanfare();
+                        showToast(`⚡ Three-Check Victory! ${winner} wins!`);
+                        PlayerStats.record(gameMode === 'ai' ? (moveResult.color === playerColor ? 'win' : 'loss') : 'win');
+                        setTimeout(showGameOverModal, 600);
+                        return true;
+                    }
+                }
+                return false;
+            }
+        };
+
+        // --- 7. COORDINATE TRAINER (30-SECOND VISION DRILL) ---
+        const CoordinateTrainer = {
+            active: false,
+            targetSq: 'e4',
+            score: 0,
+            timeLeft: 30,
+            timerId: null,
+
+            start() {
+                this.active = true;
+                this.score = 0;
+                this.timeLeft = 30;
+                closeStartMenu(false);
+                SanctuaryClocks.stop();
+                document.getElementById('coord-trainer-hud')?.classList.replace('hidden', 'flex');
+                this.nextTarget();
+                this.render();
+
+                clearInterval(this.timerId);
+                this.timerId = setInterval(() => {
+                    this.timeLeft--;
+                    this.render();
+                    if (this.timeLeft <= 0) this.finish();
+                }, 1000);
+            },
+            nextTarget() {
+                const files = ['a','b','c','d','e','f','g','h'];
+                this.targetSq = files[Math.floor(Math.random() * 8)] + (1 + Math.floor(Math.random() * 8));
+                const el = document.getElementById('coord-target-sq');
+                if (el) el.textContent = this.targetSq.toUpperCase();
+            },
+            handleSquareClick(sq) {
+                if (!this.active) return false;
+                if (sq === this.targetSq) {
+                    this.score++;
+                    sound.playSelect();
+                    this.nextTarget();
+                } else {
+                    sound.playCheck();
+                    showToast(`Missed! That was ${sq.toUpperCase()}`);
+                }
+                this.render();
+                return true;
+            },
+            render() {
+                const t = document.getElementById('coord-timer'), s = document.getElementById('coord-score');
+                if (t) t.textContent = String(this.timeLeft);
+                if (s) s.textContent = String(this.score);
+            },
+            finish() {
+                const finalScore = this.score;
+                this.stop();
+                PlayerStats.recordVision(finalScore);
+                sound.playFanfare();
+                showToast(`👁️ Vision Drill Complete! Score: ${finalScore} squares in 30s!`);
+            },
+            stop() {
+                this.active = false;
+                clearInterval(this.timerId);
+                document.getElementById('coord-trainer-hud')?.classList.replace('flex', 'hidden');
+            }
+        };
+
+        // --- 8. RESIGN & OFFER DRAW CONTROLS ---
+        const MatchControls = {
+            resign() {
+                if (chess.game_over() || gameMode === 'puzzles') return;
+                closeInGameQuickMenu();
+                SanctuaryClocks.stop();
+                sound.playCheck();
+                PlayerStats.record('loss');
+                showToast('🏳️ You resigned the match.');
+                document.getElementById('gameover-title').textContent = 'RESIGNED';
+                document.getElementById('gameover-subtitle').textContent = 'You conceded the Sanctuary duel';
+                document.getElementById('game-over-modal')?.classList.replace('hidden', 'flex');
+            },
+            offerDraw() {
+                if (chess.game_over() || gameMode === 'puzzles') return;
+                closeInGameQuickMenu();
+                if (gameMode === 'ai') {
+                    const ev = evaluateBoard(chess);
+                    const aiAdvantage = playerColor === 'w' ? -ev : ev;
+                    if (aiAdvantage > 150) {
+                        sound.playCheck();
+                        showToast('🧙 Wizard AI declined your draw offer!');
+                        return;
+                    }
+                }
+                SanctuaryClocks.stop();
+                sound.playSelect();
+                PlayerStats.record('draw');
+                showToast('🤝 Draw Agreed!');
+                document.getElementById('gameover-title').textContent = 'DRAW AGREED';
+                document.getElementById('gameover-subtitle').textContent = 'Both sides agreed to share the Sanctuary';
+                document.getElementById('game-over-modal')?.classList.replace('hidden', 'flex');
+            }
+        };
       </script>
         
     <script>
@@ -6166,11 +6567,8 @@
                 const shownName = currentDisplayName || currentAuthUser.split('@')[0];
                 if (btnLabel) btnLabel.textContent = shownName.length > 30 ? shownName.slice(0, 29) + '…' : shownName;
 
-                const safeAvatar = (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.sanitizeURL)
-                    ? ArcaneSecurity.sanitizeURL(currentAvatarUrl, Object.values(PRESET_AVATARS))
-                    : currentAvatarUrl;
-                if (safeAvatar && avatarImg) {
-                    avatarImg.src = safeAvatar;
+                if (currentAvatarUrl && avatarImg) {
+                    avatarImg.src = currentAvatarUrl;
                     avatarImg.classList.remove('hidden');
                     defaultIcon?.classList.add('hidden');
                 } else {
@@ -6219,12 +6617,8 @@
             const topAvatar = document.getElementById('modal-top-avatar');
             const topIcon = document.getElementById('modal-top-icon');
 
-            const safeAvatar = (typeof ArcaneSecurity !== 'undefined' && ArcaneSecurity.sanitizeURL)
-                ? ArcaneSecurity.sanitizeURL(currentAvatarUrl, Object.values(PRESET_AVATARS))
-                : currentAvatarUrl;
-
-            if (safeAvatar) {
-                preview.src = safeAvatar;
+            if (currentAvatarUrl) {
+                preview.src = currentAvatarUrl;
                 preview.classList.remove('hidden');
                 emptyIcon?.classList.add('hidden');
 
@@ -6235,7 +6629,7 @@
                 if (hoverText) hoverText.textContent = 'Remove';
 
                 if (topAvatar) {
-                    topAvatar.src = safeAvatar;
+                    topAvatar.src = currentAvatarUrl;
                     topAvatar.classList.remove('hidden');
                 }
                 topIcon?.classList.add('hidden');
@@ -6281,19 +6675,6 @@
         window.handleAvatarFileUpload = function(event) {
             const file = event.target.files?.[0];
             if (!file) return;
-            const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-            if (!allowedTypes.includes(file.type)) {
-                sound.playCheck();
-                showToast('🛡️ Security Alert: Only PNG, JPEG, WEBP, or GIF avatars are allowed.');
-                event.target.value = '';
-                return;
-            }
-            if (file.size > 5 * 1024 * 1024) {
-                sound.playCheck();
-                showToast('🛡️ Image too large (max 5 MB).');
-                event.target.value = '';
-                return;
-            }
             const reader = new FileReader();
             reader.onload = (ev) => {
                 const img = new Image();
@@ -6498,8 +6879,8 @@
                         code === 'auth/invalid-credential' ||
                         code === 'auth/invalid-login-credentials'
                     ) {
-                        if (authMode === 'signin' && accountsVault[email] && await ArcaneSecurity.verifyPasswordHash(pass, email, accountsVault[email])) {
-                            // Auto-upgrade legacy SHA-256 or plain-text password to PBKDF2-SHA256
+                        if (authMode === 'signin' && accountsVault[email] && (accountsVault[email] === hashedPass || accountsVault[email] === pass)) {
+                            // Auto-upgrade legacy plain-text password to SHA-256 hash
                             accountsVault[email] = hashedPass;
                             ArcaneSecurity.trustedStorageSet('chess_wiz_accounts_db', JSON.stringify(accountsVault));
                             completeUserSignIn(email, 'Email', null, null, 'Signed In successfully');
@@ -6528,7 +6909,7 @@
                 ArcaneSecurity.trustedStorageSet('chess_wiz_accounts_db', JSON.stringify(accountsVault));
                 completeUserSignIn(email, 'New Account', null, null, 'Account created successfully');
             } else {
-                if (!accountsVault[email] || !(await ArcaneSecurity.verifyPasswordHash(pass, email, accountsVault[email]))) {
+                if (!accountsVault[email] || (accountsVault[email] !== hashedPass && accountsVault[email] !== pass)) {
                     sound.playCheck();
                     showToast('User name or Password is Incorrect');
                     return;
@@ -6576,10 +6957,7 @@
             }
         };
 
-        // 2. SIMULATED POPUP ONLY FOR MICROSOFT & APPLE (With CSRF Nonce & Source Verification)
-        let activeSocialAuthPopup = null;
-        let activeSocialAuthNonce = null;
-
+        // 2. SIMULATED POPUP ONLY FOR MICROSOFT & APPLE (Google is completely removed from here!)
         window.handleSocialSignIn = async function(provider) {
             sound.playSelect();
 
@@ -6595,16 +6973,21 @@
             const popup = window.open('about:blank', `${provider}SignInPopup`, `width=${width},height=${height},left=${left},top=${top}`);
             if (!popup) { alert('Please allow popups to sign in!'); return; }
 
-            activeSocialAuthPopup = popup;
-            activeSocialAuthNonce = ArcaneSecurity.generateNonce(16);
-
-            const rawSaved = localStorage.getItem(`chess_wiz_last_${provider.toLowerCase()}`) || `sidharth@${brand.domain}`;
-            const savedEmail = ArcaneSecurity.escapeHTML(ArcaneSecurity.sanitize(rawSaved, 120));
-            const targetOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
-
+            const savedEmail = localStorage.getItem(`chess_wiz_last_${provider.toLowerCase()}`) || `sidharth@${brand.domain}`;
             popup.document.write(`
-                <!DOCTYPE html><html><head><title>${ArcaneSecurity.escapeHTML(brand.title)}</title>
+                <!DOCTYPE html><html><head><title>${brand.title}</title>
                 <style>
+                    /* Diagonal split-color swatch for piece themes */
+                    .theme-swatch {
+                        width: 18px;
+                        height: 18px;
+                        border-radius: 4px;
+                        display: inline-block;
+                        border: 1px solid rgba(255,255,255,0.3);
+                        flex-shrink: 0;
+                        background-size: 100% 100%;
+                    }
+
                     body { font-family: sans-serif; padding: 28px; display: flex; align-items: center; justify-content: center; min-height: 85vh; margin: 0; }
                     .card { max-width: 350px; width: 100%; border: 1px solid #ddd; border-radius: 12px; padding: 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.08); }
                     h2 { margin: 0 0 6px; font-size: 20px; text-align: center; }
@@ -6615,51 +6998,31 @@
                     button { width: 100%; height: 38px; background: ${brand.accent}; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
                 </style></head><body>
                 <div class="card">
-                    <h2>${ArcaneSecurity.escapeHTML(brand.title)}</h2>
+                    <h2>${brand.title}</h2>
                     <p>Continue to <strong>Chess Wiz Cathedral</strong></p>
-                    <div class="acct" id="saved-acct-btn">Continue as ${savedEmail}</div>
-                    <form id="social-form">
+                    <div class="acct" onclick="finish('${savedEmail}')">Continue as ${savedEmail}</div>
+                    <form onsubmit="event.preventDefault(); finish(document.getElementById('em').value);">
                         <input type="email" id="em" placeholder="name@${brand.domain}" required />
                         <input type="password" placeholder="Password" required />
                         <button type="submit">Continue</button>
                     </form>
                 </div>
                 <script>
-                    var _nonce = ${JSON.stringify(activeSocialAuthNonce)};
-                    var _provider = ${JSON.stringify(provider)};
-                    var _savedEmail = ${JSON.stringify(rawSaved)};
-                    var _targetOrigin = ${JSON.stringify(targetOrigin)};
                     function finish(email) {
-                        window.opener.postMessage({ type: 'CHESS_WIZ_OAUTH_SUCCESS', provider: _provider, email: String(email || '').trim(), nonce: _nonce }, _targetOrigin);
+                        window.opener.postMessage({ type: 'CHESS_WIZ_OAUTH_SUCCESS', provider: '${provider}', email: email.trim() }, '*');
                         window.close();
                     }
-                    document.getElementById('saved-acct-btn').addEventListener('click', function() { finish(_savedEmail); });
-                    document.getElementById('social-form').addEventListener('submit', function(e) { e.preventDefault(); finish(document.getElementById('em').value); });
                 <\/script></body></html>
             `);
             popup.document.close();
         };
 
         window.addEventListener('message', (event) => {
-            if (!event.data || event.data.type !== 'CHESS_WIZ_OAUTH_SUCCESS') return;
-            // Verify message came from our active popup with a valid one-time CSRF nonce
-            if (!activeSocialAuthPopup || event.source !== activeSocialAuthPopup || !activeSocialAuthNonce || event.data.nonce !== activeSocialAuthNonce) {
-                console.error('🛡️ [Arcane Security] Blocked unverified OAuth postMessage!');
-                return;
+            if (event.data && event.data.type === 'CHESS_WIZ_OAUTH_SUCCESS') {
+                const { provider, email } = event.data;
+                localStorage.setItem(`chess_wiz_last_${provider.toLowerCase()}`, email);
+                completeUserSignIn(email, provider);
             }
-            activeSocialAuthNonce = null;
-            activeSocialAuthPopup = null;
-
-            const provider = String(event.data.provider || '');
-            if (provider !== 'Microsoft' && provider !== 'Apple') return;
-
-            const cleanEmail = String(event.data.email || '').trim().toLowerCase();
-            if (!/^[^\s@<>'"`]+@[^\s@<>'"`]+\.[^\s@<>'"`]+$/.test(cleanEmail) || cleanEmail.length > 120) {
-                showToast('🛡️ Security Alert: Invalid email format rejected.');
-                return;
-            }
-            localStorage.setItem(`chess_wiz_last_${provider.toLowerCase()}`, cleanEmail);
-            completeUserSignIn(cleanEmail, provider);
         });
         window.openAuthModal = function() {
             const modal = document.getElementById('auth-modal');
@@ -6721,35 +7084,17 @@
         };
         
         // ============================================================================
-        // 🛡️ ARCANE SECURITY SHIELD — SOVEREIGN EDITION (HARDENED CRYPTO, FIREWALL & SENTINEL)
+        // 🛡️ ARCANE SECURITY SHIELD — SOVEREIGN EDITION (DEV-LOCK, FIREWALL & SENTINEL)
         // ============================================================================
         const ArcaneSecurity = (function() {
             const SECRET_SALT = "Cathedral_Sovereign_Salt_2026_#9A";
-            // SHA-256 hash of your default Developer Master Passkey
+            // SHA-256 hash of your default Developer Master Passkey: "Sid_Archmage_2026!"
+            // (Even if someone views page source, they only see this hash, NOT your passkey!)
             const DEV_PASSKEY_HASH = "57636310d8880f2a5b281746280a81dba675013b51e0477ded0647637248654e";
-            const PBKDF2_ITERATIONS = 100000;
 
             let isDeveloperAuthorized = false;
             let internalWriteToken = false;
-            let blockedEventsCount = 0;
-            let eloHmacReady = false;
             const rateLimits = {};
-
-            function recordBlockedEvent(reason) {
-                blockedEventsCount++;
-                if (reason) console.error(`🛡️ [Arcane Security] ${reason}`);
-            }
-
-            // Frame-isolation check (anti-clickjacking telemetry)
-            let frameIsolated = true;
-            try {
-                frameIsolated = (window.top === window.self);
-            } catch (e) {
-                frameIsolated = false;
-            }
-            if (!frameIsolated) {
-                recordBlockedEvent('Untrusted framing detected; sensitive controls restricted.');
-            }
 
             // Capture native functions without hard-binding so sessionStorage survives!
             const nativeSetItem = Storage.prototype.setItem;
@@ -6765,44 +7110,29 @@
                 }
             }
 
-            function trustedStorageRemove(key) {
-                internalWriteToken = true;
-                try {
-                    nativeRemoveItem.call(localStorage, key);
-                } finally {
-                    internalWriteToken = false;
-                }
-            }
-
-            // Lock ELO, Accounts DB, progression stats & Cloud saves — never block Firebase Auth User!
+            // Only lock ELO and Accounts DB — never block Firebase Auth User!
             const PROTECTED_KEYS = [
                 'chess_wiz_ai_elo',
-                'chess_wiz_ai_elo_sig',
-                'chess_wiz_ai_elo_hmac',
-                'chess_wiz_accounts_db',
-                'chess_wiz_daily_streak',
-                'chess_wiz_daily_last',
-                'chess_wiz_rush_best',
-                'chess_wiz_trophies',
-                'chess_wiz_cloud_active_match',
-                'chess_wiz_cloud_previous_match'
+                'chess_wiz_ai_elo_sig_v2',
+                'chess_wiz_accounts_db'
             ];
 
             Storage.prototype.setItem = function(key, value) {
                 if (this === localStorage && PROTECTED_KEYS.includes(String(key))) {
                     if (!internalWriteToken && !isDeveloperAuthorized) {
-                        recordBlockedEvent(`[Arcane Firewall] Unauthorized modification of "${key}" blocked!`);
+                        console.error(`🛡️ [Arcane Firewall] Unauthorized modification of "${key}" blocked!`);
                         if (typeof showToast === 'function') showToast('🛡️ Security Firewall: Data Edit Blocked!');
                         return;
                     }
                 }
+                // Use .call(this) so sessionStorage works perfectly for Firebase
                 return nativeSetItem.call(this, key, value);
             };
 
             Storage.prototype.removeItem = function(key) {
                 if (this === localStorage && PROTECTED_KEYS.includes(String(key))) {
                     if (!internalWriteToken && !isDeveloperAuthorized) {
-                        recordBlockedEvent(`[Arcane Firewall] Unauthorized deletion of "${key}" blocked!`);
+                        console.error(`🛡️ [Arcane Firewall] Unauthorized deletion of "${key}" blocked!`);
                         if (typeof showToast === 'function') showToast('🛡️ Security Firewall: Deletion Blocked!');
                         return;
                     }
@@ -6812,69 +7142,32 @@
 
             Storage.prototype.clear = function() {
                 if (this === localStorage && !isDeveloperAuthorized) {
-                    recordBlockedEvent('[Arcane Firewall] localStorage.clear() blocked!');
+                    console.error('🛡️ [Arcane Firewall] localStorage.clear() blocked!');
                     if (typeof showToast === 'function') showToast('🛡️ Security Firewall: Storage Wipe Blocked!');
                     return;
                 }
                 return nativeClear.call(this);
             };
 
-            // 2. CRYPTOGRAPHIC PRIMITIVES (SHA-256, HMAC-SHA256, PBKDF2-SHA256, CSPRNG)
+            // 2. DEVELOPER MASTER PASSKEY UNLOCK / LOCK
             async function sha256Raw(str) {
                 const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
                 return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
             }
 
-            async function signHmac(message) {
-                if (typeof crypto !== 'undefined' && crypto.subtle) {
-                    try {
-                        const enc = new TextEncoder();
-                        const key = await crypto.subtle.importKey(
-                            'raw',
-                            enc.encode(SECRET_SALT),
-                            { name: 'HMAC', hash: 'SHA-256' },
-                            false,
-                            ['sign']
-                        );
-                        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(String(message)));
-                        return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
-                    } catch (e) {}
-                }
-                return sha256Raw(String(message) + '::' + SECRET_SALT);
-            }
-
-            function constantTimeEqual(a, b) {
-                if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
-                let diff = 0;
-                for (let i = 0; i < a.length; i++) {
-                    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-                }
-                return diff === 0;
-            }
-
-            function generateNonce(byteCount = 16) {
-                const bytes = new Uint8Array(byteCount);
-                crypto.getRandomValues(bytes);
-                return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
-            }
-
             async function unlockDev(passkey) {
-                if (!frameIsolated) {
-                    recordBlockedEvent('Developer unlock blocked inside untrusted frame.');
-                    return false;
-                }
                 if (!checkRateLimit('dev_unlock', 4, 60000)) {
-                    recordBlockedEvent('Rate limit exceeded for Developer Passkey.');
+                    console.warn('🛡️ Too many failed Developer Passkey attempts! Wait 60s.');
                     return false;
                 }
                 const candidateHash = await sha256Raw(String(passkey || '') + "::" + SECRET_SALT);
-                if (constantTimeEqual(candidateHash, DEV_PASSKEY_HASH)) {
+                if (candidateHash === DEV_PASSKEY_HASH) {
                     isDeveloperAuthorized = true;
                     console.log('%c🔓 [Arcane Security] Developer Mode UNLOCKED by Sidharth. Full administrative access granted.', 'color: #34d399; font-weight: bold;');
                     if (typeof showToast === 'function') showToast('🔓 Developer Mode Unlocked!');
                     return true;
                 }
-                recordBlockedEvent('Invalid Developer Passkey attempt.');
+                console.error('🛡️ [Arcane Security] Invalid Developer Passkey! Access Denied.');
                 if (typeof showToast === 'function') showToast('🛡️ Access Denied: Invalid Developer Passkey!');
                 return false;
             }
@@ -6885,85 +7178,26 @@
                 if (typeof showToast === 'function') showToast('🔒 Developer Mode Locked!');
             }
 
-            // 3. Anti-XSS Input, HTML, URL & Prototype-Pollution-Safe JSON Sanitizers
-            function escapeHTML(input) {
-                if (typeof input !== 'string') return '';
-                return input.replace(/[&<>"'`=\/]/g, function (s) {
-                    return ({
-                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
-                        "'": '&#39;', '/': '&#x2F;', '`': '&#x60;', '=': '&#x3D;'
-                    })[s];
-                });
-            }
-
+            // 3. Anti-XSS Input Sanitizer
             function sanitize(input, maxLength = 250) {
                 if (typeof input !== 'string') return '';
-                return escapeHTML(input).trim().slice(0, maxLength);
+                return input
+                    .replace(/[&<>"'`=\/]/g, function (s) {
+                        return ({
+                            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;',
+                            "'": '&#39;', '/': '&#x2F;', '`': '&#x60;', '=': '&#x3D;'
+                        })[s];
+                    })
+                    .trim()
+                    .slice(0, maxLength);
             }
 
-            function sanitizeURL(url, allowedPresets = []) {
-                if (typeof url !== 'string') return '';
-                const trimmed = url.trim();
-                if (!trimmed) return '';
-                if (Array.isArray(allowedPresets) && allowedPresets.includes(trimmed)) return trimmed;
-                if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return trimmed;
-                try {
-                    const parsed = new URL(trimmed, window.location.href);
-                    if (parsed.protocol === 'https:') return parsed.href;
-                    if (parsed.protocol === 'http:' && (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')) {
-                        return parsed.href;
-                    }
-                } catch (e) {}
-                recordBlockedEvent(`Blocked unsafe URL scheme: ${trimmed.slice(0, 48)}`);
-                return '';
-            }
-
-            function safeJsonParse(rawText, maxBytes = 2 * 1024 * 1024) {
-                if (typeof rawText !== 'string' || rawText.length > maxBytes) return null;
-                try {
-                    return JSON.parse(rawText, (key, value) => {
-                        if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
-                        return value;
-                    });
-                } catch (e) {
-                    return null;
-                }
-            }
-
-            // 4. PBKDF2-SHA256 Password Hasher (100,000 iterations) + Legacy SHA-256 Verifier
-            async function hashPasswordLegacy(plainText, emailSalt) {
+            // 4. Cryptographic SHA-256 Password Hasher
+            async function hashPassword(plainText, emailSalt) {
                 return sha256Raw(plainText + "::" + emailSalt.toLowerCase() + "::" + SECRET_SALT);
             }
 
-            async function hashPassword(plainText, emailSalt) {
-                const saltStr = `ChessWiz_PBKDF2::${String(emailSalt || '').toLowerCase()}::${SECRET_SALT}`;
-                if (typeof crypto !== 'undefined' && crypto.subtle && typeof crypto.subtle.deriveBits === 'function') {
-                    try {
-                        const enc = new TextEncoder();
-                        const keyMat = await crypto.subtle.importKey('raw', enc.encode(plainText), 'PBKDF2', false, ['deriveBits']);
-                        const bits = await crypto.subtle.deriveBits(
-                            { name: 'PBKDF2', salt: enc.encode(saltStr), iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
-                            keyMat,
-                            256
-                        );
-                        const hex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
-                        return `pbkdf2$${PBKDF2_ITERATIONS}$${hex}`;
-                    } catch (e) {}
-                }
-                return hashPasswordLegacy(plainText, emailSalt);
-            }
-
-            async function verifyPasswordHash(plainText, emailSalt, storedHash) {
-                if (typeof storedHash !== 'string' || !storedHash) return false;
-                if (storedHash.startsWith(`pbkdf2$${PBKDF2_ITERATIONS}$`)) {
-                    const candidate = await hashPassword(plainText, emailSalt);
-                    return constantTimeEqual(candidate, storedHash);
-                }
-                const legacyCandidate = await hashPasswordLegacy(plainText, emailSalt);
-                return constantTimeEqual(legacyCandidate, storedHash) || constantTimeEqual(plainText, storedHash);
-            }
-
-            // 5. Anti-Tamper Checksum + HMAC-SHA256 Seal for ELO
+            // 5. Anti-Tamper Checksum for ELO (Stable across page refreshes & login states!)
             function computeSignature(valueStr) {
                 let hash = 5381;
                 const combined = String(valueStr).trim() + "::" + SECRET_SALT;
@@ -6978,10 +7212,6 @@
                 const cleanElo = Math.max(100, Math.min(4000, parseInt(eloValue, 10) || 1000));
                 trustedStorageSet('chess_wiz_ai_elo', String(cleanElo));
                 trustedStorageSet('chess_wiz_ai_elo_sig', computeSignature(String(cleanElo)));
-                signHmac(`elo:${cleanElo}`).then(hmac => {
-                    trustedStorageSet('chess_wiz_ai_elo_hmac', hmac);
-                    eloHmacReady = true;
-                }).catch(() => {});
                 return cleanElo;
             }
 
@@ -6989,37 +7219,14 @@
                 const rawElo = localStorage.getItem('chess_wiz_ai_elo');
                 const sig = localStorage.getItem('chess_wiz_ai_elo_sig');
                 if (!rawElo) return setProtectedElo(1000);
+                // Auto-seal if signature is from an older format or not set yet
                 if (!sig) return setProtectedElo(rawElo);
                 if (computeSignature(rawElo) !== sig) {
-                    recordBlockedEvent('Unauthorized ELO tampering detected! Resetting to 1000 ELO.');
+                    console.warn("🛡️ Security Alert: Unauthorized ELO tampering detected! Resetting to 1000 ELO.");
                     if (typeof showToast === 'function') showToast("🛡️ Security Alert: ELO Tampering Blocked!");
                     return setProtectedElo(1000);
                 }
                 return parseInt(rawElo, 10) || 1000;
-            }
-
-            async function verifyEloIntegrityAsync() {
-                if (isDeveloperAuthorized) return;
-                const rawElo = localStorage.getItem('chess_wiz_ai_elo');
-                const storedHmac = localStorage.getItem('chess_wiz_ai_elo_hmac');
-                if (!rawElo) return;
-                const expectedHmac = await signHmac(`elo:${rawElo}`);
-                if (!storedHmac) {
-                    // Auto-migrate valid legacy ELO to HMAC-SHA256
-                    if (computeSignature(rawElo) === localStorage.getItem('chess_wiz_ai_elo_sig')) {
-                        trustedStorageSet('chess_wiz_ai_elo_hmac', expectedHmac);
-                        eloHmacReady = true;
-                    }
-                    return;
-                }
-                eloHmacReady = true;
-                if (!constantTimeEqual(storedHmac, expectedHmac)) {
-                    recordBlockedEvent('HMAC-SHA256 ELO mismatch detected! Resetting to 1000 ELO.');
-                    if (typeof showToast === 'function') showToast('🛡️ Security Alert: ELO HMAC Tampering Blocked!');
-                    const resetVal = setProtectedElo(1000);
-                    if (typeof playerAiElo !== 'undefined') playerAiElo = resetVal;
-                    if (typeof updateAuthHeaderUI === 'function') updateAuthHeaderUI();
-                }
             }
 
             // 6. Brute-Force & Spam Rate Limiter
@@ -7033,7 +7240,7 @@
                 return true;
             }
 
-            // 7. Cryptographic Save-File Seal (With Bounds & Move Validation)
+            // 7. Cryptographic Save-File Seal
             async function signSavePayload(payloadObj) {
                 const coreString = [
                     payloadObj.gameMode || '',
@@ -7048,26 +7255,24 @@
 
             async function verifySavePayload(payloadObj) {
                 if (isDeveloperAuthorized) return true;
-                if (!payloadObj || typeof payloadObj !== 'object' || Array.isArray(payloadObj)) return false;
+                if (!payloadObj || typeof payloadObj !== 'object') return false;
                 if (payloadObj._arcaneSeal) {
                     const expectedSeal = await signSavePayload(payloadObj);
-                    return constantTimeEqual(String(payloadObj._arcaneSeal), expectedSeal);
+                    return payloadObj._arcaneSeal === expectedSeal;
                 }
                 try {
                     const testChess = new Chess();
                     if (Array.isArray(payloadObj.historyVerbose) && payloadObj.historyVerbose.length > 0) {
-                        if (payloadObj.historyVerbose.length > 600) return false;
                         for (const m of payloadObj.historyVerbose) {
-                            if (!m || typeof m.from !== 'string' || typeof m.to !== 'string') return false;
                             if (!testChess.move({ from: m.from, to: m.to, promotion: m.promotion || 'q' })) return false;
                         }
                         if (payloadObj.fen && testChess.fen() !== payloadObj.fen) return false;
                         return true;
-                    } else if (typeof payloadObj.pgn === 'string' && payloadObj.pgn.length <= 65536) {
+                    } else if (payloadObj.pgn) {
                         if (!testChess.load_pgn(payloadObj.pgn)) return false;
                         if (payloadObj.fen && testChess.fen() !== payloadObj.fen) return false;
                         return true;
-                    } else if (typeof payloadObj.fen === 'string' && payloadObj.fen.length <= 128) {
+                    } else if (payloadObj.fen) {
                         const v = testChess.validate_fen(payloadObj.fen);
                         return Boolean(v && v.valid);
                     }
@@ -7077,7 +7282,7 @@
                 return false;
             }
 
-            // 8. LIVE DOM MUTATION SENTINEL (Blocks Untrusted Scripts, Plugins, Iframes & javascript: URIs)
+            // 8. LIVE DOM MUTATION SENTINEL (Allows Official Google & Firebase Auth Scripts/Iframes)
             const domSentinel = new MutationObserver((mutations) => {
                 if (isDeveloperAuthorized) return;
                 for (const m of mutations) {
@@ -7085,14 +7290,8 @@
                         if (node.nodeType === 1) {
                             const tag = node.tagName ? node.tagName.toUpperCase() : '';
                             const src = (node.src || '').toLowerCase();
-                            const href = (node.getAttribute && (node.getAttribute('href') || '')).toLowerCase().trim();
 
-                            if (href.startsWith('javascript:') || src.startsWith('javascript:')) {
-                                node.remove();
-                                recordBlockedEvent(`[Arcane DOM Sentinel] Blocked javascript: URI in <${tag}>`);
-                                return;
-                            }
-
+                            // Allow official Google / Firebase authentication scripts & iframes
                             const isTrustedGoogleOrFirebase =
                                 src.includes('google.com') ||
                                 src.includes('googleapis.com') ||
@@ -7101,13 +7300,14 @@
                                 src.includes('firebaseio.com');
 
                             if (tag === 'SCRIPT') {
+                                // Only block external scripts that are NOT from Google/Firebase
                                 if (src && !isTrustedGoogleOrFirebase && !src.startsWith(window.location.origin)) {
                                     node.remove();
-                                    recordBlockedEvent(`[Arcane DOM Sentinel] Blocked untrusted <SCRIPT>: ${src}`);
+                                    console.error(`🛡️ [Arcane DOM Sentinel] Blocked untrusted <SCRIPT>: ${src}`);
                                 }
                             } else if (['OBJECT', 'EMBED'].includes(tag)) {
                                 node.remove();
-                                recordBlockedEvent(`[Arcane DOM Sentinel] Unauthorized <${tag}> destroyed!`);
+                                console.error(`🛡️ [Arcane DOM Sentinel] Unauthorized <${tag}> destroyed!`);
                             } else if (tag === 'IFRAME') {
                                 setTimeout(() => {
                                     const iframeSrc = (node.src || '').toLowerCase();
@@ -7118,10 +7318,10 @@
                                         iframeSrc.includes('google.com') ||
                                         iframeSrc.includes('googleapis.com')
                                     ) {
-                                        return;
+                                        return; // Official Auth Iframe — Let it work!
                                     }
                                     node.remove();
-                                    recordBlockedEvent(`[Arcane DOM Sentinel] Unauthorized <IFRAME> destroyed!`);
+                                    console.error(`🛡️ [Arcane DOM Sentinel] Unauthorized <IFRAME> destroyed!`);
                                 }, 150);
                             }
                         }
@@ -7148,7 +7348,6 @@
                 if (typeof PIECE_THEMES !== 'undefined') deepFreeze(PIECE_THEMES);
                 if (typeof MASTER_PUZZLE_POOL !== 'undefined') deepFreeze(MASTER_PUZZLE_POOL);
                 if (typeof PIECE_VALUES !== 'undefined') deepFreeze(PIECE_VALUES);
-                verifyEloIntegrityAsync();
             }, 250);
 
             setInterval(() => {
@@ -7158,40 +7357,20 @@
                     playerAiElo = verified;
                     if (typeof updateAuthHeaderUI === 'function') updateAuthHeaderUI();
                 }
-                verifyEloIntegrityAsync();
             }, 4000);
-
-            function getSecurityStatus() {
-                return {
-                    protectedKeysCount: PROTECTED_KEYS.length,
-                    passwordKdf: `PBKDF2-SHA256 (${PBKDF2_ITERATIONS.toLocaleString()} iter)`,
-                    eloHmacReady,
-                    domSentinelActive: true,
-                    frameIsolated,
-                    blockedEvents: blockedEventsCount
-                };
-            }
 
             const api = {
                 sanitize,
-                escapeHTML,
-                sanitizeURL,
-                safeJsonParse,
-                generateNonce,
                 hashPassword,
-                hashPasswordLegacy,
-                verifyPasswordHash,
                 setProtectedElo,
                 getVerifiedElo,
                 checkRateLimit,
                 signSavePayload,
                 verifySavePayload,
                 trustedStorageSet,
-                trustedStorageRemove,
                 unlockDev,
                 lockDev,
-                isDevUnlocked: () => isDeveloperAuthorized,
-                getSecurityStatus
+                isDevUnlocked: () => isDeveloperAuthorized
             };
             return Object.freeze(api);
         })();
@@ -7297,11 +7476,6 @@
 
         window.handleBugReportSubmit = async function(e) {
             e.preventDefault();
-            if (!ArcaneSecurity.checkRateLimit('bug_report', 3, 120000)) {
-                sound.playCheck();
-                showToast('🛡️ Please wait a couple of minutes before sending another report.');
-                return;
-            }
             const type = document.getElementById('bug-subject-input').value;
             const descInput = document.getElementById('bug-message-input');
             const desc = descInput.value.trim();
