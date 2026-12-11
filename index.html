@@ -1299,8 +1299,8 @@
         </div>
     </div>
  
-    <!-- Bottom-Left In-Game Help Button & AI Chatbot Drawer (Mobile-safe offset above dock) -->
-    <div id="in-game-help-container" class="fixed bottom-20 left-3 sm:bottom-5 sm:left-5 z-40" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+    <!-- Bottom-Left In-Game Help Button & AI Chatbot Drawer (Clear above dock on all screens) -->
+    <div id="in-game-help-container" class="fixed bottom-5 left-5 z-40">
         <!-- Floating Help Trigger Button -->
         <button type="button" onclick="toggleHelpChatbot()" id="btn-help-trigger" class="md3-surface md3-btn !h-10 sm:!h-11 !px-3 sm:!px-4 rounded-full border border-purple-300/40 shadow-2xl flex items-center gap-2 text-purple-200 hover:text-white">
             <span class="material-symbols-rounded text-amber-300 !text-xl">support_agent</span>
@@ -1377,14 +1377,15 @@
         </div>
     </div>
 
-    <!-- Bottom-Right Arcane Tools & Mobile Quick-Action Pill -->
-    <div id="in-game-tools-container" class="fixed bottom-20 right-3 sm:bottom-5 sm:right-5 z-40 flex items-center gap-1.5" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
-        <button type="button" onclick="ArcaneVoice.listenForMove()" id="btn-quick-mic" title="Voice Move" class="md3-surface md3-btn !h-10 sm:!h-11 !w-10 sm:!w-11 !p-0 rounded-full border border-purple-300/35 shadow-xl text-purple-200 hover:text-white">
+    <!-- Bottom-Right Arcane Tools & Modes Quick-Action Pill -->
+    <div id="in-game-tools-container" class="fixed bottom-20 right-3 sm:bottom-5 sm:right-5 z-40 flex items-center gap-2.5" style="padding-bottom: env(safe-area-inset-bottom, 0px);">
+        <button type="button" onclick="ArcaneVoice.listenForMove()" id="btn-quick-mic" title="Voice Move" class="md3-surface md3-btn !h-10 sm:!h-11 !w-10 sm:!w-11 !p-0 rounded-full border border-purple-300/35 shadow-xl text-purple-200 hover:text-white shrink-0">
             <span class="material-symbols-rounded !text-lg">mic</span>
         </button>
-        <button type="button" onclick="ArcaneTools.openModal()" id="btn-sanctuary-tools" class="md3-surface md3-btn !h-10 sm:!h-11 !px-3 sm:!px-4 rounded-full border border-amber-300/40 shadow-2xl flex items-center gap-2 text-amber-200 hover:text-white">
+        <button type="button" onclick="ArcaneTools.openModal()" id="btn-sanctuary-tools" class="md3-surface md3-btn !h-10 sm:!h-11 !px-3 sm:!px-4 rounded-full border border-amber-300/40 shadow-2xl flex items-center gap-2 text-amber-200 hover:text-white shrink-0">
             <span class="material-symbols-rounded text-amber-300 !text-xl">auto_fix_high</span>
-            <span class="font-semibold text-xs sm:text-sm hidden sm:inline">Arcane Tools</span>
+            <span class="font-semibold text-xs sm:text-sm sm:hidden">Tools</span>
+            <span class="font-semibold text-xs sm:text-sm hidden sm:inline">Arcane Tools &amp; Modes</span>
         </button>
     </div>
 
@@ -1404,6 +1405,12 @@
                 <button type="button" onclick="OpeningTrainer.hint()" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/35 text-amber-200 font-semibold">Hint</button>
             </div>
         </div>
+    </div>
+
+    <!-- Shadow Veil Active Mode Indicator Banner (Shows whenever Fog/Blindfold hides pieces) -->
+    <div id="shadow-veil-banner" class="fixed top-28 sm:top-24 left-1/2 -translate-x-1/2 z-30 hidden items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-purple-950/90 border border-purple-400/50 shadow-xl text-xs text-purple-100">
+        <span id="shadow-veil-banner-text" class="font-semibold">Shadow Veil Active</span>
+        <button type="button" onclick="ShadowVeil.turnOff()" class="px-2.5 py-0.5 rounded-full bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/45 text-amber-200 font-bold text-[11px]">Turn Off</button>
     </div>
 
     <!-- ARCANE TOOLS & MODES HUB MODAL -->
@@ -1459,20 +1466,24 @@
                     <span id="tool-lbl-sight" class="text-[11px] font-bold text-white/60">Off</span>
                 </button>
 
-                <button type="button" id="tool-btn-veil" onclick="ShadowVeil.cycle()" class="w-full menu-option-card rounded-xl p-2.5 flex items-center justify-between text-left">
-                    <div>
-                        <div class="text-xs font-bold text-white">Shadow Veil (Fog / Blindfold)</div>
-                        <div class="text-[10px] text-white/60">Cycle: Off → Fog of War → Blindfold</div>
-                    </div>
-                    <span id="tool-lbl-veil" class="text-[11px] font-bold text-purple-300">Off</span>
-                </button>
-
                 <button type="button" id="tool-btn-voice" onclick="ArcaneVoice.toggleNarrator()" class="w-full menu-option-card rounded-xl p-2.5 flex items-center justify-between text-left">
                     <div>
                         <div class="text-xs font-bold text-white">Voice Narrator &amp; Commentary</div>
                         <div class="text-[10px] text-white/60">Speak moves &amp; checks aloud</div>
                     </div>
                     <span id="tool-lbl-voice" class="text-[11px] font-bold text-white/60">Off</span>
+                </button>
+            </div>
+
+            <!-- Challenge Modes (Intentionally Hides Pieces) -->
+            <div class="pt-2 border-t border-white/10 space-y-1.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-purple-300/80 px-1">Challenge Mode (Optional)</div>
+                <button type="button" id="tool-btn-veil" onclick="ShadowVeil.cycle()" class="w-full menu-option-card rounded-xl p-2.5 flex items-center justify-between text-left">
+                    <div>
+                        <div class="text-xs font-bold text-white">Shadow Veil (Fog / Blindfold)</div>
+                        <div class="text-[10px] text-white/60">Hides unseen enemy pieces (Fog) or all pieces (Blindfold)</div>
+                    </div>
+                    <span id="tool-lbl-veil" class="text-[11px] font-bold text-purple-300">Off</span>
                 </button>
             </div>
 
@@ -1688,17 +1699,25 @@
         const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
         const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
         document.getElementById('canvas-container').appendChild(renderer.domElement);
 
         scene.add(new THREE.AmbientLight(0x3a3252, 1.3));
         const mainSpotLight = new THREE.SpotLight(0xe4d9ff, 3.2);
-        mainSpotLight.position.set(10, 22, 12); mainSpotLight.angle = Math.PI / 3; mainSpotLight.penumbra = 0.65;
-        mainSpotLight.castShadow = true; mainSpotLight.shadow.mapSize.set(1024, 1024); scene.add(mainSpotLight);
+        mainSpotLight.position.set(10, 22, 12); mainSpotLight.angle = Math.PI / 4.2; mainSpotLight.penumbra = 0.65;
+        mainSpotLight.castShadow = true;
+        mainSpotLight.shadow.mapSize.set(2048, 2048);
+        mainSpotLight.shadow.camera.near = 10;
+        mainSpotLight.shadow.camera.far = 48;
+        mainSpotLight.shadow.focus = 0.85;
+        mainSpotLight.shadow.bias = -0.0004;
+        mainSpotLight.shadow.normalBias = 0.02;
+        mainSpotLight.shadow.radius = 2.5;
+        scene.add(mainSpotLight);
         const warmRimLight = new THREE.PointLight(0xff9e44, 1.8, 38); warmRimLight.position.set(-13, 9, -11); scene.add(warmRimLight);
         const coolRimLight = new THREE.PointLight(0x8b5cf6, 1.6, 38); coolRimLight.position.set(13, 10, -13); scene.add(coolRimLight);
 
@@ -3086,7 +3105,19 @@
                 }
             } else {
                 openStartMenu();
-                toggleStartAnalysePanel();
+                if (window.lastAnalysedReport && window.lastAnalysedReport.length) {
+                    resetStartMenuSubpanels();
+                    isStartAnalyseOpen = true;
+                    document.getElementById('start-menu-main-view')?.classList.add('hidden');
+                    document.getElementById('start-menu-analyse-view')?.classList.remove('hidden');
+                    const iconEl = document.getElementById('start-analyse-icon');
+                    const lblEl = document.getElementById('start-analyse-label');
+                    if (iconEl) iconEl.textContent = 'arrow_back';
+                    if (lblEl) lblEl.textContent = 'Back';
+                    document.getElementById('btn-start-visual-review')?.classList.remove('hidden');
+                } else {
+                    toggleStartAnalysePanel();
+                }
             }
         };
 
@@ -3120,9 +3151,6 @@
                 if (ratingEl) ratingEl.innerHTML = '';
                 if (suggestionEl) suggestionEl.innerHTML = `<span class="text-xs text-sky-200/70 font-medium">Click Next to step through each move.</span>`;
             } else {
-                if (suggestionEl) {
-                    suggestionEl.innerHTML += `<div class="text-[11px] text-white/75 mt-1.5 leading-snug">${MoveExplainer.explain(step)}</div>`;
-                }
                 const step = window.lastAnalysedReport[window.vrCurrentPly - 1];
                 chess.load(step.fenAfter);
                 lastMoveSquares = [step.from, step.to];
@@ -3141,12 +3169,19 @@
                 // Matches the beautiful flex gap layout of the new badges
                 if (ratingEl) ratingEl.innerHTML = `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full border ${step.badgeStyle}"><span>${step.rating}</span> ${step.symbol}</span>`;
 
+                const explHtml = typeof MoveExplainer !== 'undefined'
+                    ? `<div class="text-[11px] text-white/75 mt-1.5 leading-snug">${MoveExplainer.explain(step)}</div>`
+                    : '';
+
                 if (step.betterSAN && step.bestMove) {
                     if (suggestionEl) {
                         suggestionEl.innerHTML = `
-                            <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl p-2.5 flex items-center justify-center gap-2 w-full shadow-inner">
-                                <span class="material-symbols-rounded !text-base text-amber-300">lightbulb</span>
-                                <span class="text-xs text-amber-200">Suggestion: <strong class="text-white">${step.betterSAN}</strong></span>
+                            <div class="w-full flex flex-col items-center">
+                                <div class="bg-amber-500/15 border border-amber-400/40 rounded-xl p-2.5 flex items-center justify-center gap-2 w-full shadow-inner">
+                                    <span class="material-symbols-rounded !text-base text-amber-300">lightbulb</span>
+                                    <span class="text-xs text-amber-200">Suggestion: <strong class="text-white">${step.betterSAN}</strong></span>
+                                </div>
+                                ${explHtml}
                             </div>`;
                     }
                     const sPos = squareToWorld(step.bestMove.from), ePos = squareToWorld(step.bestMove.to);
@@ -3158,7 +3193,7 @@
                     activeHintGroup = grp;
                 } else {
                     if (suggestionEl) {
-                        suggestionEl.innerHTML = `<span class="text-xs text-emerald-200/75 font-medium">✓ Strong continuation.</span>`;
+                        suggestionEl.innerHTML = `<div class="flex flex-col items-center"><span class="text-xs text-emerald-200/75 font-medium">✓ Strong continuation.</span>${explHtml}</div>`;
                     }
                 }
             }
@@ -3818,7 +3853,7 @@
             // Fire instant haptic feedback on touch-down instead of waiting for pointer-up
             if (e.target === renderer.domElement && !isStartMenuOpen && !chess.game_over()) {
                 sound.playTactile();
-                if (e.button === 0 && typeof DragDropController !== 'undefined') {
+                if ((e.button === 0 || e.pointerType === 'touch') && typeof DragDropController !== 'undefined') {
                     DragDropController.tryGrab(e.clientX, e.clientY);
                 }
             }
@@ -4342,6 +4377,7 @@
             document.getElementById('opening-name-pill')?.classList.remove('flex');
             document.getElementById('eval-bar-container')?.classList.add('hidden');
             document.getElementById('eval-bar-container')?.classList.remove('flex');
+            if (typeof ShadowVeil !== 'undefined') ShadowVeil.apply();
 
             document.getElementById('btn-resume-match').classList.toggle('hidden', !hasStartedMatchOnce);
         };
@@ -4366,6 +4402,7 @@
             document.getElementById('live-movesheet-wrapper')?.classList.remove('hidden');
             document.getElementById('live-movesheet-wrapper')?.classList.add('flex');
             document.getElementById('sanctuary-match-bar')?.classList.remove('hidden');
+            if (typeof ShadowVeil !== 'undefined') ShadowVeil.apply();
             EvalBar.update();
 
             boardSideAzimuth = (gameMode === 'ai' && playerColor === 'b') ? Math.PI : 0;
@@ -4875,6 +4912,10 @@
             for (const sq in pieceObjects) {
                 const p = pieceObjects[sq];
                 if (currentMoveAnim && (currentMoveAnim.attacker === p || currentMoveAnim.defender === p)) continue;
+                if (typeof DragDropController !== 'undefined' && DragDropController.grabbedSq === sq && DragDropController.activeDrag) {
+                    p.mesh.position.y = 0.65;
+                    continue;
+                }
                 if (p.dropOffset > 0.005) { p.dropOffset *= Math.pow(0.001, dt * animSpeedMultiplier); if (p.dropOffset < 0.01) p.dropOffset = 0; }
                 const breath = idleBreathingEnabled ? Math.sin(elapsed * 2.2 + p.phase) * 0.03 : 0;
                 const lift = sq === selectedSquare ? 0.34 + Math.sin(elapsed * 5) * 0.05 : 0;
@@ -6830,6 +6871,7 @@
 
         // --- 1. ARCANE TOOLS HUB ---
         const ArcaneTools = {
+            PREFS_KEY: 'chess_wiz_arcane_tools_prefs',
             openModal() {
                 this.syncUI();
                 document.getElementById('arcane-tools-modal')?.classList.replace('hidden', 'flex');
@@ -6837,6 +6879,36 @@
             },
             closeModal() {
                 document.getElementById('arcane-tools-modal')?.classList.replace('flex', 'hidden');
+            },
+            savePrefs() {
+                try {
+                    const data = {
+                        sfai: Boolean(StockfishAI.enabled),
+                        drag: Boolean(DragDropController.enabled),
+                        sight: Boolean(ArcaneSight.enabled),
+                        voice: Boolean(ArcaneVoice.narratorEnabled),
+                        veil: ['off', 'fog_of_war', 'blindfold'].includes(ShadowVeil.mode) ? ShadowVeil.mode : 'off'
+                    };
+                    localStorage.setItem(this.PREFS_KEY, JSON.stringify(data));
+                } catch (e) {}
+            },
+            loadPrefs() {
+                try {
+                    const raw = localStorage.getItem(this.PREFS_KEY);
+                    if (!raw) {
+                        this.syncUI();
+                        ShadowVeil.syncBanner();
+                        return;
+                    }
+                    const prefs = JSON.parse(raw);
+                    if (typeof prefs.sfai === 'boolean') StockfishAI.enabled = prefs.sfai;
+                    if (typeof prefs.drag === 'boolean') DragDropController.enabled = prefs.drag;
+                    if (typeof prefs.sight === 'boolean') ArcaneSight.enabled = prefs.sight;
+                    if (typeof prefs.voice === 'boolean') ArcaneVoice.narratorEnabled = prefs.voice;
+                    if (['off', 'fog_of_war', 'blindfold'].includes(prefs.veil)) ShadowVeil.mode = prefs.veil;
+                } catch (e) {}
+                this.syncUI();
+                if (typeof clearSelectionAndHighlights === 'function') clearSelectionAndHighlights();
             },
             syncUI() {
                 const setRow = (btnId, lblId, on, labelOn = 'On', labelOff = 'Off') => {
@@ -6866,6 +6938,7 @@
             toggle() {
                 this.enabled = !this.enabled;
                 ArcaneTools.syncUI();
+                ArcaneTools.savePrefs();
                 sound.playSelect();
                 showToast(`Stockfish Live AI: ${this.enabled ? 'On' : 'Local Minimax'}`);
             },
@@ -7077,6 +7150,7 @@
                 this.enabled = !this.enabled;
                 this.cancel();
                 ArcaneTools.syncUI();
+                ArcaneTools.savePrefs();
                 sound.playSelect();
                 showToast(`3D Drag & Drop: ${this.enabled ? 'On' : 'Off'}`);
             },
@@ -7086,6 +7160,7 @@
                 if (gameMode === 'ai' && chess.turn() !== playerColor) return false;
                 if (typeof OnlineDuel !== 'undefined' && OnlineDuel.isActive() && chess.turn() !== OnlineDuel.myColor) return false;
 
+                camera.updateMatrixWorld();
                 const rect = renderer.domElement.getBoundingClientRect();
                 pointerNDC.x = ((cx - rect.left) / rect.width) * 2 - 1;
                 pointerNDC.y = -((cy - rect.top) / rect.height) * 2 + 1;
@@ -7097,8 +7172,15 @@
                         p.mesh.traverse(ch => { if (ch.isMesh) { ch.userData.parentSquare = p.square; interactables.push(ch); } });
                     }
                 });
-                const hits = raycaster.intersectObjects(interactables, false);
-                const hitSq = hits[0]?.object?.userData?.parentSquare;
+                let hits = raycaster.intersectObjects(interactables, false);
+                let hitSq = hits[0]?.object?.userData?.parentSquare;
+                if (!hitSq) {
+                    hits = raycaster.intersectObjects(Object.values(squareMeshes), false);
+                    const sqCandidate = hits[0]?.object?.userData?.square;
+                    if (sqCandidate && pieceObjects[sqCandidate] && pieceObjects[sqCandidate].color === chess.turn() && pieceObjects[sqCandidate].mesh.visible) {
+                        hitSq = sqCandidate;
+                    }
+                }
                 if (!hitSq) return false;
 
                 this.grabbedSq = hitSq;
@@ -7289,6 +7371,7 @@
             toggle() {
                 this.enabled = !this.enabled;
                 ArcaneTools.syncUI();
+                ArcaneTools.savePrefs();
                 clearSelectionAndHighlights();
                 sound.playSelect();
                 showToast(`Arcane Sight Heatmap: ${this.enabled ? 'On' : 'Off'}`);
@@ -7374,10 +7457,33 @@
                 const order = ['off', 'fog_of_war', 'blindfold'];
                 this.mode = order[(order.indexOf(this.mode) + 1) % order.length];
                 ArcaneTools.syncUI();
+                ArcaneTools.savePrefs();
                 clearSelectionAndHighlights();
                 sound.playSelect();
                 const names = { off: 'Off', fog_of_war: 'Fog of War (Shadow Veil)', blindfold: 'Blindfold Mode' };
                 showToast(`Shadow Veil: ${names[this.mode]}`);
+            },
+            turnOff() {
+                this.mode = 'off';
+                ArcaneTools.syncUI();
+                ArcaneTools.savePrefs();
+                clearSelectionAndHighlights();
+                sound.playSelect();
+                showToast('Shadow Veil: Off — All pieces visible');
+            },
+            syncBanner() {
+                const banner = document.getElementById('shadow-veil-banner');
+                const txt = document.getElementById('shadow-veil-banner-text');
+                if (!banner) return;
+                const vrOpen = !document.getElementById('visual-review-banner')?.classList.contains('hidden');
+                const show = this.mode !== 'off' && !isStartMenuOpen && !vrOpen && !chess.game_over();
+                banner.classList.toggle('hidden', !show);
+                banner.classList.toggle('flex', show);
+                if (txt && show) {
+                    txt.textContent = this.mode === 'blindfold'
+                        ? '🙈 Blindfold Mode Active (Pieces hidden)'
+                        : '🌫️ Fog of War Active (Unseen enemy pieces hidden)';
+                }
             },
             getVisibleSquares(viewerColor = chess.turn()) {
                 const vis = new Set();
@@ -7422,8 +7528,10 @@
                 return vis;
             },
             apply() {
+                this.syncBanner();
                 if (typeof pieceGroup === 'undefined') return;
-                if (this.mode === 'off' || chess.game_over() || isStartMenuOpen) {
+                const vrOpen = !document.getElementById('visual-review-banner')?.classList.contains('hidden');
+                if (this.mode === 'off' || chess.game_over() || isStartMenuOpen || vrOpen) {
                     pieceGroup.visible = true;
                     for (const sq in pieceObjects) pieceObjects[sq].mesh.visible = true;
                     return;
@@ -7592,6 +7700,7 @@
             toggleNarrator() {
                 this.narratorEnabled = !this.narratorEnabled;
                 ArcaneTools.syncUI();
+                ArcaneTools.savePrefs();
                 sound.playSelect();
                 showToast(`Voice Narrator: ${this.narratorEnabled ? 'On' : 'Off'}`);
             },
@@ -7756,6 +7865,7 @@
             }
         };
         SanctuaryPWA.init();
+        ArcaneTools.loadPrefs();
       </script>
         
     <script>
