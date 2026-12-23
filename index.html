@@ -15,7 +15,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Chess Wiz">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Chess%20Wiz%20%E2%80%94%20The%20Arcane%20Sanctuary%22%2C%22short_name%22%3A%22Chess%20Wiz%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0b12%22%2C%22theme_color%22%3A%22%230d0b12%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%252064%252064'%253E%253Crect%2520width%3D'64'%2520height%3D'64'%2520rx%3D'16'%2520fill%3D'%25230d0b12'%2F%253E%253Cpath%2520d%3D'M12%252045L9%252021L23%252033L32%252011L41%252033L55%252021L52%252045H12Z'%2520stroke%3D'%2523fde68a'%2520stroke-width%3D'3.5'%2520fill%3D'none'%2F%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon-512.png">
     <title>Chess Wiz — The Arcane Sanctuary</title>
     <script>
         // Silence harmless third-party CDN startup notices (Tailwind CDN & Tone.js pre-gesture notice)
@@ -79,6 +80,41 @@
         .hud-hidden { opacity: 0 !important; pointer-events: none !important; transform: translate(-50%, 16px); transition: all 0.35s ease; }
         .hud-top-hidden { opacity: 0 !important; pointer-events: none !important; transform: translate(-50%, -16px); transition: all 0.35s ease; }
         .hud-visible { opacity: 1 !important; pointer-events: auto !important; transform: translate(-50%, 0); transition: all 0.35s ease; }
+
+        /* MOBILE APP START MENU POLISH */
+        @media (max-width: 640px) {
+            #start-menu-overlay {
+                padding: 0.5rem !important;
+                align-items: flex-end !important;
+            }
+            #start-menu-overlay > div {
+                padding: 1rem !important;
+                border-radius: 1.5rem !important;
+                max-height: 92dvh !important;
+            }
+            /* Compact Header & Crown on Mobile */
+            #start-menu-overlay .wizard-title-glow {
+                font-size: 1.45rem !important;
+                letter-spacing: 0.12em !important;
+            }
+            /* Horizontally scrollable 5-pill nav bar (no awkward 2-row wrapping) */
+            #start-menu-overlay .sm\:grid-cols-5 {
+                display: flex !important;
+                overflow-x: auto !important;
+                gap: 0.45rem !important;
+                padding-bottom: 0.25rem !important;
+                scrollbar-width: none;
+            }
+            #start-menu-overlay .sm\:grid-cols-5::-webkit-scrollbar { display: none; }
+            #start-menu-overlay .sm\:grid-cols-5 > * {
+                flex: 0 0 auto !important;
+                min-width: 96px;
+            }
+            /* Tighter cards & thumb-friendly CTA buttons */
+            .menu-option-card {
+                padding: 0.55rem !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1100,6 +1136,16 @@
         </div>
     </div>
 
+    <!-- ARCHMAGE BOSS RAID HUD -->
+    <div id="boss-raid-hud" class="fixed top-28 left-1/2 -translate-x-1/2 z-30 hidden items-center gap-3 px-4 py-2 rounded-2xl bg-gradient-to-r from-purple-950/95 via-zinc-900/95 to-rose-950/95 border border-rose-400/50 shadow-2xl text-white">
+        <span class="text-lg">👑</span>
+        <div class="text-left">
+            <div class="text-[11px] font-bold text-rose-200 leading-none">BOSS: ARCHMAGE MALAKOR</div>
+            <div id="boss-spell-status" class="text-[10px] text-amber-200/85 mt-0.5">Arcane Charge: 0/3 turns</div>
+        </div>
+        <button type="button" onclick="BossRaidMode.stop()" class="text-[10px] px-2.5 py-1 rounded-lg bg-white/10 hover:bg-rose-500/35 border border-white/15">Exit</button>
+    </div>
+
     <!-- Toast Banner -->
     <div id="event-toast" class="fixed top-36 sm:top-24 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
         <div class="md3-surface rounded-full px-5 py-1.5 text-xs sm:text-sm font-semibold text-amber-200 border border-amber-400/30 flex items-center gap-2">
@@ -1484,6 +1530,65 @@
                         <div class="text-[10px] text-white/60">Hides unseen enemy pieces (Fog) or all pieces (Blindfold)</div>
                     </div>
                     <span id="tool-lbl-veil" class="text-[11px] font-bold text-purple-300">Off</span>
+                </button>
+            </div>
+
+            <!-- Chess Wiz Exclusives (Not on Chess.com or Lichess) -->
+            <div class="pt-2 border-t border-white/10 space-y-1.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-300/85 px-1">Chess Wiz Exclusives</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" id="tool-btn-xray" onclick="TacticalXRay.toggle()" class="menu-option-card rounded-xl p-2 text-left">
+                        <div class="text-[11px] font-bold text-white flex items-center justify-between">
+                            <span>3D X-Ray Beams</span>
+                            <span id="tool-lbl-xray" class="text-[10px] text-white/60">Off</span>
+                        </div>
+                        <div class="text-[9px] text-white/55 mt-0.5">Live fork &amp; threat lasers</div>
+                    </button>
+                    <button type="button" id="tool-btn-pov" onclick="PiecePOV.cycle()" class="menu-option-card rounded-xl p-2 text-left">
+                        <div class="text-[11px] font-bold text-white flex items-center justify-between">
+                            <span>Piece POV Cam</span>
+                            <span id="tool-lbl-pov" class="text-[10px] text-white/60">Off</span>
+                        </div>
+                        <div class="text-[9px] text-white/55 mt-0.5">King &amp; piece eye-level view</div>
+                    </button>
+                    <button type="button" id="tool-btn-symphony" onclick="SanctuarySymphony.toggle()" class="menu-option-card rounded-xl p-2 text-left">
+                        <div class="text-[11px] font-bold text-white flex items-center justify-between">
+                            <span>Chess Symphony</span>
+                            <span id="tool-lbl-symphony" class="text-[10px] text-white/60">Off</span>
+                        </div>
+                        <div class="text-[9px] text-white/55 mt-0.5">Moves compose live music</div>
+                    </button>
+                    <button type="button" id="tool-btn-veteran" onclick="PieceVeterancy.toggle()" class="menu-option-card active rounded-xl p-2 text-left">
+                        <div class="text-[11px] font-bold text-white flex items-center justify-between">
+                            <span>Piece Veterancy</span>
+                            <span id="tool-lbl-veteran" class="text-[10px] text-emerald-300">On</span>
+                        </div>
+                        <div class="text-[9px] text-white/55 mt-0.5">Kill halos &amp; rank auras</div>
+                    </button>
+                    <button type="button" id="tool-btn-gyro" onclick="GyroCamera.toggle()" class="menu-option-card rounded-xl p-2 text-left">
+                        <div class="text-[11px] font-bold text-white flex items-center justify-between">
+                            <span>Gyro Tilt 3D</span>
+                            <span id="tool-lbl-gyro" class="text-[10px] text-white/60">Off</span>
+                        </div>
+                        <div class="text-[9px] text-white/55 mt-0.5">Tilt phone to orbit board</div>
+                    </button>
+                    <button type="button" id="tool-btn-boss" onclick="ArcaneTools.closeModal(); BossRaidMode.start();" class="menu-option-card rounded-xl p-2 text-left border border-rose-400/35">
+                        <div class="text-[11px] font-bold text-rose-200 flex items-center justify-between">
+                            <span>Boss Raid</span>
+                            <span class="text-[10px] text-amber-300">⚔️</span>
+                        </div>
+                        <div class="text-[9px] text-white/55 mt-0.5">Archmage + arcane spells</div>
+                    </button>
+                </div>
+                <button type="button" id="tool-btn-rec" onclick="CinematicRecorder.toggle()" class="w-full menu-option-card rounded-xl p-2.5 flex items-center justify-between text-left border border-rose-400/25">
+                    <div>
+                        <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span class="material-symbols-rounded !text-sm text-rose-400">videocam</span>
+                            <span>Cinematic 3D Highlight Recorder</span>
+                        </div>
+                        <div class="text-[10px] text-white/60">Record &amp; download a .WEBM video of your 3D match</div>
+                    </div>
+                    <span id="tool-lbl-rec" class="text-[11px] font-bold text-rose-300">Record</span>
                 </button>
             </div>
 
@@ -3294,6 +3399,9 @@
             if (typeof ArcaneVoice !== 'undefined') ArcaneVoice.announceMove(result);
             if (typeof ArcaneSight !== 'undefined') ArcaneSight.apply();
             if (typeof ShadowVeil !== 'undefined') ShadowVeil.apply();
+            if (typeof TacticalXRay !== 'undefined') TacticalXRay.sync();
+            if (typeof SanctuarySymphony !== 'undefined') SanctuarySymphony.playForMove(result);
+            if (typeof PieceVeterancy !== 'undefined') PieceVeterancy.onMove(result);
             if (typeof OpeningTrainer !== 'undefined' && OpeningTrainer.active) {
                 OpeningTrainer.onMoveFinalized(result, anim.isTrainerAutoReply);
             }
@@ -4448,6 +4556,8 @@
             EvalBar.update(0);
             PremoveQueue.clear();
             BoardArrows.clear();
+            if (typeof TacticalXRay !== 'undefined') TacticalXRay.clear();
+            if (typeof PieceVeterancy !== 'undefined') PieceVeterancy.reset();
 
             // Immediately save the new match upon clicking "Enter the Cathedral"
             window.syncGameToCloud(true, false);
@@ -4897,12 +5007,16 @@
             spherical.phi += (spherical.targetPhi - spherical.phi) * 0.09;
             spherical.radius += (spherical.targetRadius - spherical.radius) * 0.09;
 
-            camera.position.set(
-                cameraTarget.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta),
-                cameraTarget.y + spherical.radius * Math.cos(spherical.phi),
-                cameraTarget.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta)
-            );
-            camera.lookAt(cameraTarget);
+            const usedPov = typeof PiecePOV !== 'undefined' && PiecePOV.applyToCamera();
+            if (!usedPov) {
+                camera.position.set(
+                    cameraTarget.x + spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta),
+                    cameraTarget.y + spherical.radius * Math.cos(spherical.phi),
+                    cameraTarget.z + spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta)
+                );
+                camera.lookAt(cameraTarget);
+            }
+            if (typeof PieceVeterancy !== 'undefined') PieceVeterancy.animateHalos(elapsed);
 
             torchFlames.forEach(t => {
                 const s = 0.88 + Math.sin(elapsed * 9 + t.phase) * 0.16;
@@ -7854,18 +7968,467 @@
                 }
             },
             async install() {
-                if (this.deferredPrompt) {
-                    this.deferredPrompt.prompt();
-                    const res = await this.deferredPrompt.userChoice;
-                    this.deferredPrompt = null;
-                    showToast(res.outcome === 'accepted' ? '📲 Chess Wiz Installed!' : 'Install dismissed');
-                } else {
-                    showToast('📱 On mobile: use Browser Menu → "Add to Home Screen" to install!');
-                }
+                const apkUrl = './chess-wiz.apk';
+                fetch(apkUrl, { method: 'HEAD' }).then(res => {
+                    if (res.ok) {
+                        const a = document.createElement('a');
+                        a.href = apkUrl;
+                        a.download = 'Chess-Wiz-Arcane-Sanctuary.apk';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        showToast('📦 Downloading Chess Wiz Android App (.apk)...');
+                    } else {
+                        showToast('Upload chess-wiz.apk to your project folder to enable direct APK download!');
+                    }
+                }).catch(() => {
+                    showToast('Upload chess-wiz.apk to your project folder to enable direct APK download!');
+                });
             }
         };
         SanctuaryPWA.init();
         ArcaneTools.loadPrefs();
+
+        // =========================================================================
+        // CHESS WIZ — EXCLUSIVES PACK (FEATURES NOT ON CHESS.COM OR LICHESS)
+        // =========================================================================
+
+        // --- 1. 3D TACTICAL X-RAY BEAMS (LIVE FORK & ROYAL THREAT LASERS) ---
+        const TacticalXRay = {
+            enabled: false,
+            group: null,
+
+            toggle() {
+                this.enabled = !this.enabled;
+                document.getElementById('tool-btn-xray')?.classList.toggle('active', this.enabled);
+                const lbl = document.getElementById('tool-lbl-xray');
+                if (lbl) {
+                    lbl.textContent = this.enabled ? 'On' : 'Off';
+                    lbl.className = this.enabled ? 'text-[10px] text-emerald-300 font-bold' : 'text-[10px] text-white/60';
+                }
+                if (typeof sound !== 'undefined') sound.playSelect();
+                this.sync();
+                if (typeof showToast === 'function') showToast(this.enabled ? '⚡ 3D Tactical X-Ray Beams: ON' : '3D Tactical X-Ray Beams: OFF');
+            },
+
+            clear() {
+                if (this.group && typeof scene !== 'undefined') {
+                    scene.remove(this.group);
+                    this.group = null;
+                }
+            },
+
+            sync() {
+                this.clear();
+                if (!this.enabled || typeof scene === 'undefined' || typeof squareToWorld !== 'function') return;
+                if (typeof isStartMenuOpen !== 'undefined' && isStartMenuOpen) return;
+
+                this.group = new THREE.Group();
+                const moves = chess.moves({ verbose: true });
+                const capturesBySource = {};
+
+                for (const m of moves) {
+                    if (m.captured || m.san?.includes('+')) {
+                        if (!capturesBySource[m.from]) capturesBySource[m.from] = [];
+                        capturesBySource[m.from].push(m);
+                    }
+                }
+
+                const addBeam = (fromSq, toSq, hexColor, arcHeight = 1.65) => {
+                    const s = squareToWorld(fromSq);
+                    const e = squareToWorld(toSq);
+                    const mid = new THREE.Vector3().addVectors(s, e).multiplyScalar(0.5);
+                    mid.y = arcHeight;
+                    const curve = new THREE.QuadraticBezierCurve3(
+                        new THREE.Vector3(s.x, 0.85, s.z),
+                        mid,
+                        new THREE.Vector3(e.x, 0.85, e.z)
+                    );
+                    const tube = new THREE.Mesh(
+                        new THREE.TubeGeometry(curve, 20, 0.036, 8, false),
+                        new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.78, depthTest: false })
+                    );
+                    tube.renderOrder = 15;
+                    this.group.add(tube);
+                };
+
+                for (const [fromSq, list] of Object.entries(capturesBySource)) {
+                    const uniqueTargets = [];
+                    const seen = new Set();
+                    for (const m of list) {
+                        if (!seen.has(m.to)) { seen.add(m.to); uniqueTargets.push(m); }
+                    }
+                    const isFork = uniqueTargets.filter(m => m.captured).length >= 2;
+                    uniqueTargets.forEach(m => {
+                        if (isFork) {
+                            addBeam(fromSq, m.to, 0xfbbf24, 1.9); // Gold Fork Rays
+                        } else if (m.san?.includes('+') || m.captured === 'q') {
+                            addBeam(fromSq, m.to, 0xf43f5e, 1.55); // Crimson Royal Threat Ray
+                        } else if (m.captured && ['r', 'b', 'n'].includes(m.captured)) {
+                            addBeam(fromSq, m.to, 0x38bdf8, 1.35); // Cyan Piece Threat Ray
+                        }
+                    });
+                }
+                scene.add(this.group);
+            }
+        };
+
+        // --- 2. PIECE-POV FIRST-PERSON THRONE CAMERA ---
+        const PiecePOV = {
+            mode: 'off', // 'off' | 'king' | 'selected'
+            _tmpPos: new THREE.Vector3(),
+            _tmpLook: new THREE.Vector3(),
+
+            cycle() {
+                const order = ['off', 'king', 'selected'];
+                this.mode = order[(order.indexOf(this.mode) + 1) % order.length];
+                const labels = { off: 'Off', king: 'King', selected: 'Piece' };
+                document.getElementById('tool-btn-pov')?.classList.toggle('active', this.mode !== 'off');
+                const lbl = document.getElementById('tool-lbl-pov');
+                if (lbl) {
+                    lbl.textContent = labels[this.mode];
+                    lbl.className = this.mode !== 'off' ? 'text-[10px] text-amber-300 font-bold' : 'text-[10px] text-white/60';
+                }
+                if (typeof sound !== 'undefined') sound.playSelect();
+                if (typeof showToast === 'function') {
+                    const msg = this.mode === 'king' ? '👑 King Throne POV Active!'
+                              : this.mode === 'selected' ? '👁️ Selected Piece POV Active — Click any piece!'
+                              : 'Standard Cathedral Camera';
+                    showToast(msg);
+                }
+            },
+
+            applyToCamera() {
+                if (this.mode === 'off' || isStartMenuOpen) return false;
+                let anchorSq = null;
+                const myColor = gameMode === 'pvp' ? chess.turn() : playerColor;
+
+                if (this.mode === 'selected' && selectedSquare && pieceObjects[selectedSquare]) {
+                    anchorSq = selectedSquare;
+                } else {
+                    for (const sq in pieceObjects) {
+                        if (pieceObjects[sq].type === 'k' && pieceObjects[sq].color === myColor) {
+                            anchorSq = sq; break;
+                        }
+                    }
+                }
+                if (!anchorSq || !pieceObjects[anchorSq]) return false;
+
+                const pos = pieceObjects[anchorSq].mesh.position;
+                const forwardZ = myColor === 'w' ? -1 : 1;
+                this._tmpPos.set(pos.x * 0.85, 2.35, pos.z - forwardZ * 2.4);
+                this._tmpLook.set(pos.x * 0.25, 0.75, pos.z + forwardZ * 5.2);
+
+                camera.position.lerp(this._tmpPos, 0.08);
+                camera.lookAt(this._tmpLook);
+                return true;
+            }
+        };
+
+        // --- 3. PROCEDURAL LIVE CHESS-TO-MUSIC COMPOSER (TONE.JS) ---
+        const SanctuarySymphony = {
+            enabled: false,
+            synth: null,
+            scale: ['D4', 'E4', 'F4', 'G4', 'A4', 'Bb4', 'C5', 'D5'], // Gothic D-Minor
+
+            toggle() {
+                this.enabled = !this.enabled;
+                document.getElementById('tool-btn-symphony')?.classList.toggle('active', this.enabled);
+                const lbl = document.getElementById('tool-lbl-symphony');
+                if (lbl) {
+                    lbl.textContent = this.enabled ? 'On' : 'Off';
+                    lbl.className = this.enabled ? 'text-[10px] text-emerald-300 font-bold' : 'text-[10px] text-white/60';
+                }
+                if (typeof sound !== 'undefined') sound.playSelect();
+                if (typeof showToast === 'function') showToast(this.enabled ? '🎼 Chess Symphony: Moves now compose live music!' : 'Chess Symphony: OFF');
+            },
+
+            async playForMove(result) {
+                if (!this.enabled || !result || typeof Tone === 'undefined') return;
+                if (typeof sound !== 'undefined' && (!sound.enabled || !sound.userHasInteracted || sound.volumePercent <= 0)) return;
+                try {
+                    await Tone.start();
+                    if (!this.synth) {
+                        const rev = typeof CathedralAudio !== 'undefined' ? CathedralAudio.ensureReverb() : Tone.Destination;
+                        this.synth = new Tone.PolySynth(Tone.Synth, {
+                            oscillator: { type: 'fatsawtooth', count: 2, spread: 18 },
+                            envelope: { attack: 0.03, decay: 0.35, sustain: 0.2, release: 1.1 }
+                        }).connect(rev);
+                    }
+                    this.synth.volume.value = -28 + ((sound?.volumePercent || 85) / 100) * 16;
+
+                    const fileIdx = Math.max(0, Math.min(7, result.to.charCodeAt(0) - 97));
+                    const rootNote = this.scale[fileIdx];
+                    const thirdNote = this.scale[(fileIdx + 2) % 8];
+                    const fifthNote = this.scale[(fileIdx + 4) % 8];
+
+                    if (chess.in_checkmate()) {
+                        this.synth.triggerAttackRelease(['D3', 'A3', 'D4', 'F#4', 'A4'], '1n');
+                    } else if (chess.in_check()) {
+                        // Dramatic diminished chord on check
+                        this.synth.triggerAttackRelease(['C#4', 'E4', 'G4', 'Bb4'], '4n');
+                    } else if (result.captured) {
+                        // Resonant Gothic minor triad on capture
+                        this.synth.triggerAttackRelease([rootNote, thirdNote, fifthNote], '4n');
+                    } else {
+                        // Flowing melodic dyad on quiet move
+                        this.synth.triggerAttackRelease([rootNote, fifthNote], '8n');
+                    }
+                } catch (e) {}
+            }
+        };
+
+        // --- 4. 3D PIECE VETERANCY AURAS (PIECES EVOLVE WITH CAPTURES & CHECKS) ---
+        const PieceVeterancy = {
+            enabled: true,
+            killsBySquare: {},
+
+            toggle() {
+                this.enabled = !this.enabled;
+                document.getElementById('tool-btn-veteran')?.classList.toggle('active', this.enabled);
+                const lbl = document.getElementById('tool-lbl-veteran');
+                if (lbl) {
+                    lbl.textContent = this.enabled ? 'On' : 'Off';
+                    lbl.className = this.enabled ? 'text-[10px] text-emerald-300 font-bold' : 'text-[10px] text-white/60';
+                }
+                this.syncVisuals();
+                if (typeof sound !== 'undefined') sound.playSelect();
+            },
+
+            reset() {
+                this.killsBySquare = {};
+                this.syncVisuals();
+            },
+
+            onMove(result) {
+                if (!result) return;
+                let pts = this.killsBySquare[result.from] || 0;
+                delete this.killsBySquare[result.from];
+                if (result.captured) pts += 1;
+                if (chess.in_check()) pts += 1;
+                if (pts > 0) {
+                    this.killsBySquare[result.to] = pts;
+                    if (this.enabled && (pts === 2 || pts === 4) && typeof showToast === 'function') {
+                        const rank = pts >= 4 ? 'Sovereign' : 'Champion';
+                        showToast(`🌟 ${pieceName(result.piece)} on ${result.to.toUpperCase()} ascended to ${rank} Aura!`);
+                    }
+                }
+                this.syncVisuals();
+            },
+
+            syncVisuals() {
+                for (const sq in pieceObjects) {
+                    const p = pieceObjects[sq];
+                    const oldHalo = p.mesh.getObjectByName('veteran-halo');
+                    if (oldHalo) p.mesh.remove(oldHalo);
+
+                    const pts = this.killsBySquare[sq] || 0;
+                    if (!this.enabled || pts <= 0) continue;
+
+                    const colorHex = pts >= 4 ? 0xfbbf24 : (pts >= 2 ? 0xc084fc : 0x38bdf8);
+                    const ringGeo = new THREE.TorusGeometry(0.46, pts >= 4 ? 0.038 : 0.025, 8, 28);
+                    ringGeo.rotateX(Math.PI / 2);
+                    const halo = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.85 }));
+                    halo.name = 'veteran-halo';
+                    halo.position.y = 0.22;
+                    p.mesh.add(halo);
+                }
+            },
+
+            animateHalos(elapsed) {
+                if (!this.enabled) return;
+                for (const sq in pieceObjects) {
+                    const halo = pieceObjects[sq].mesh.getObjectByName('veteran-halo');
+                    if (halo) {
+                        halo.rotation.z = elapsed * 2.2;
+                        halo.position.y = 0.22 + Math.sin(elapsed * 4 + pieceObjects[sq].phase) * 0.05;
+                    }
+                }
+            }
+        };
+
+        // --- 5. CINEMATIC 3D HIGHLIGHT RECORDER (.WEBM EXPORT) ---
+        const CinematicRecorder = {
+            recorder: null,
+            chunks: [],
+            recording: false,
+
+            toggle() {
+                if (this.recording) this.stop();
+                else this.start();
+            },
+
+            start() {
+                if (!renderer?.domElement?.captureStream || typeof MediaRecorder === 'undefined') {
+                    showToast('Video recording is not supported in this browser.');
+                    return;
+                }
+                try {
+                    const stream = renderer.domElement.captureStream(30);
+                    this.chunks = [];
+                    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+                    this.recorder = new MediaRecorder(stream, { mimeType: mime });
+                    this.recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) this.chunks.push(e.data); };
+                    this.recorder.onstop = () => {
+                        const blob = new Blob(this.chunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `chess-wiz-3d-highlight-${Date.now()}.webm`;
+                        a.click();
+                        setTimeout(() => URL.revokeObjectURL(url), 5000);
+                        showToast('🎬 3D Highlight Video Saved (.webm)!');
+                    };
+                    this.recorder.start();
+                    this.recording = true;
+                    document.getElementById('tool-btn-rec')?.classList.add('active');
+                    const lbl = document.getElementById('tool-lbl-rec');
+                    if (lbl) lbl.textContent = '⏹ Stop REC';
+                    ArcaneTools.closeModal();
+                    showToast('🔴 Recording 3D Cathedral Highlight... Open Arcane Tools to stop & save!');
+                } catch (e) {
+                    showToast('Could not start 3D recording.');
+                }
+            },
+
+            stop() {
+                if (this.recorder && this.recording) {
+                    this.recording = false;
+                    this.recorder.stop();
+                    document.getElementById('tool-btn-rec')?.classList.remove('active');
+                    const lbl = document.getElementById('tool-lbl-rec');
+                    if (lbl) lbl.textContent = 'Record';
+                }
+            }
+        };
+
+        // --- 6. AR/VR GYROSCOPE TILT CAMERA (MOBILE PARALLAX ORBIT) ---
+        const GyroCamera = {
+            enabled: false,
+            offsetTheta: 0,
+            offsetPhi: 0,
+
+            async toggle() {
+                if (this.enabled) {
+                    this.enabled = false;
+                    this.offsetTheta = 0;
+                    this.offsetPhi = 0;
+                    window.removeEventListener('deviceorientation', this._onOrient);
+                    this.syncUI();
+                    showToast('Gyro Tilt Camera: OFF');
+                    return;
+                }
+                if (typeof DeviceOrientationEvent === 'undefined') {
+                    showToast('Gyroscope not supported on this device.');
+                    return;
+                }
+                // iOS 13+ requires explicit permission
+                if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    try {
+                        const perm = await DeviceOrientationEvent.requestPermission();
+                        if (perm !== 'granted') { showToast('Gyroscope permission denied.'); return; }
+                    } catch (e) { showToast('Gyroscope unavailable.'); return; }
+                }
+                this.enabled = true;
+                window.addEventListener('deviceorientation', this._onOrient);
+                this.syncUI();
+                showToast('📱 Gyro Tilt 3D Active — Tilt your device to look around!');
+            },
+
+            _onOrient(e) {
+                if (!GyroCamera.enabled) return;
+                const gamma = Math.max(-35, Math.min(35, e.gamma || 0)); // Left/Right tilt
+                const beta = Math.max(15, Math.min(75, e.beta || 45)) - 45; // Front/Back tilt
+                GyroCamera.offsetTheta = (gamma / 35) * 0.45;
+                GyroCamera.offsetPhi = (beta / 30) * 0.22;
+            },
+
+            syncUI() {
+                document.getElementById('tool-btn-gyro')?.classList.toggle('active', this.enabled);
+                const lbl = document.getElementById('tool-lbl-gyro');
+                if (lbl) {
+                    lbl.textContent = this.enabled ? 'On' : 'Off';
+                    lbl.className = this.enabled ? 'text-[10px] text-emerald-300 font-bold' : 'text-[10px] text-white/60';
+                }
+            }
+        };
+
+        // --- 7. ARCHMAGE BOSS RAID MODE (SPECIAL ARCANE SPELLS EVERY 3 TURNS) ---
+        const BossRaidMode = {
+            active: false,
+            turnCounter: 0,
+
+            start() {
+                this.active = true;
+                this.turnCounter = 0;
+                gameMode = 'ai';
+                playerColor = 'w';
+                aiDifficulty = 'archmage';
+                if (typeof AIPersonality !== 'undefined') AIPersonality.set('aggressor');
+                closeStartMenu(true);
+                document.getElementById('boss-raid-hud')?.classList.replace('hidden', 'flex');
+                this.updateHud('Arcane Charge: 0/3 turns');
+                showToast('⚔️ BOSS RAID: Defeat Archmage Malakor!');
+            },
+
+            stop() {
+                this.active = false;
+                document.getElementById('boss-raid-hud')?.classList.replace('flex', 'hidden');
+                if (typeof ShadowVeil !== 'undefined' && ShadowVeil.mode !== 'off') ShadowVeil.turnOff();
+            },
+
+            updateHud(msg) {
+                const el = document.getElementById('boss-spell-status');
+                if (el) el.textContent = msg;
+            },
+
+            onMove(result) {
+                if (!this.active || !result) return;
+                if (chess.in_checkmate() && chess.turn() !== playerColor) {
+                    this.stop();
+                    showToast('🏆 BOSS SLAIN! You conquered Archmage Malakor!');
+                    return;
+                }
+                // Boss charges his spell on every Black move
+                if (result.color !== playerColor) {
+                    this.turnCounter++;
+                    const charge = this.turnCounter % 3;
+                    if (charge === 0) {
+                        this.castBossSpell();
+                    } else {
+                        this.updateHud(`Arcane Charge: ${charge}/3 turns`);
+                    }
+                }
+            },
+
+            castBossSpell() {
+                const spells = ['shadow_mist', 'thunder_strike', 'blood_moon'];
+                const pick = spells[Math.floor(Math.random() * spells.length)];
+
+                if (pick === 'shadow_mist') {
+                    this.updateHud('🌫️ Spell Cast: Shadow Mist (1 turn)!');
+                    showToast('🌫️ Malakor casts Shadow Mist! Board shrouded for 1 turn!');
+                    if (typeof ShadowVeil !== 'undefined') {
+                        ShadowVeil.mode = 'fog';
+                        ShadowVeil.apply();
+                        setTimeout(() => { if (this.active) ShadowVeil.turnOff(); }, 7000);
+                    }
+                } else if (pick === 'thunder_strike') {
+                    this.updateHud('⚡ Spell Cast: Arcane Tempest!');
+                    showToast('⚡ Malakor summons Arcane Tempest!');
+                    if (typeof CathedralVFX !== 'undefined') {
+                        CathedralVFX.spawnCheckLightning(CathedralVFX.findKingSquare(playerColor));
+                    }
+                    if (typeof sound !== 'undefined') sound.playCheck();
+                } else {
+                    this.updateHud('🩸 Spell Cast: Blood Moon Lighting!');
+                    showToast('🩸 Malakor invokes the Blood Moon!');
+                    mainSpotLight.color.setHex(0xf43f5e);
+                    mainSpotLight.intensity = 4.2;
+                    setTimeout(() => { mainSpotLight.color.setHex(0xe4d9ff); mainSpotLight.intensity = 3.2; }, 6500);
+                }
+            }
+        };
       </script>
         
     <script>
@@ -8349,7 +8912,9 @@
                     .acct:hover { background: #f5f8ff; border-color: ${brand.accent}; }
                     input { width: 100%; height: 38px; padding: 0 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
                     button { width: 100%; height: 38px; background: ${brand.accent}; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
-                </style></head><body>
+                </style>
+                </head>
+                <body>
                 <div class="card">
                     <h2>${brand.title}</h2>
                     <p>Continue to <strong>Chess Wiz Cathedral</strong></p>
@@ -9005,6 +9570,12 @@
 
         </div>
     </div>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+    </script>
 
 </body>
 </html>
